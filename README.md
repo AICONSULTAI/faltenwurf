@@ -8,14 +8,17 @@ Partyspiel für ein bis acht Leute im Browser, gemacht für das Handy. Alle beha
 
 ## So läuft eine Runde
 
-1. **Behandlung** (80 s): Finger, Wachs, Botox, Absauger, Filler, Hammer, Maske, Zahnbürste. Jedes Werkzeug hat seine eigene Geste. Drei perfekte Griffe hintereinander werfen doppelt. Fliegt etwas auf dich zu: antippen, dann fliegt es weiter.
-2. **Große OP** (62 s): Alle schneiden gleichzeitig, halbes Gesicht oder Schädel. Auf dem Zettel steht, was zu tun ist („Durchtrenne den M. corrugator supercilii“). Wer die Struktur kennt, bekommt mehr Punkte als wer auf den Hinweis wartet. Jeder richtige Griff spritzt einem Gegner Blut auf die Linse. Falscher Griff an ein Gefäß: Finger drauf und halten. Danach zunähen. Lässt sich im Wartezimmer abschalten.
-3. **Schminktisch** (40 s): Farbe, Perücken, Kram.
-4. **Enthüllung und Abstimmung**: schönstes und irrstes Gesicht zählen gleich viel. Danach kommt die Rechnung.
+1. **Behandlung** (60 s): Finger, Wachs, Botox, Absauger, Filler, Hammer, Maske, Zahnbürste. Jedes Werkzeug hat seine eigene Geste. Drei perfekte Griffe hintereinander werfen doppelt. Fliegt etwas auf dich zu: antippen, dann fliegt es weiter. Der Kunde zappelt, niest, der Strom fällt aus, Fliegen kommen, der Stuhl dreht durch.
+2. **Kapselflug** (bis 58 s): Durch Darm, Arterie oder Nase fliegen, Keime abschießen, Engstellen ausweichen. Ab „Approbiert“ wechselt unterwegs die Regel.
+3. **Große OP** (78 s): Alle operieren gleichzeitig: halbes Gesicht, Schädel oder Brust. In der Bahn schneiden, Rippen kurbeln, zwischen den Herzschlägen zugreifen, Fundstücke herausfädeln, Herz im Takt massieren. Auf dem Zettel steht, was zu tun ist („Durchtrenne den M. corrugator supercilii“). Wer die Struktur kennt, bekommt mehr Punkte als wer auf den Hinweis wartet. Jeder richtige Griff spritzt einem Gegner Blut auf die Linse. Falscher Griff an ein Gefäß: Finger drauf und halten. Danach zunähen. Lässt sich im Wartezimmer abschalten.
+4. **Schminktisch** (40 s): Farbe, Perücken, Kram.
+5. **Enthüllung und Abstimmung**: schönstes und irrstes Gesicht zählen gleich viel. Danach kommt die Rechnung.
+
+Vier Schwierigkeiten: Praktikum, Approbiert, Chefarzt, Halbgott.
 
 Einen Spiegel antippen legt fest, wer alles abbekommt. Sonst trifft es, wer vorn liegt.
 
-**Tastatur:** 1 bis 8 Werkzeug, Pfeile oder WASD bewegen, Leertaste halten, C springt zum nächsten Makel, Q und E drehen den Kopf, Esc Einstellungen.
+**Tastatur:** Im Flug lenken Pfeile oder Maus, Leertaste oder Klick schießt. 1 bis 8 Werkzeug, Pfeile oder WASD bewegen, Leertaste halten, C springt zum nächsten Makel, Q und E drehen den Kopf, Esc Einstellungen.
 
 Alle Köpfe sind gerechnete Fantasiefiguren. Es gibt keinen Foto-Upload und keine Konten. Die Anatomie ist vereinfacht und kein Lehrbuch.
 

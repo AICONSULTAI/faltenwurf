@@ -78,7 +78,7 @@ export class Buehne {
     this.beben = Math.max(0, this.beben - dt * 1.9); const q = this.ruhig ? 0 : this.beben * this.beben, t = this.zeit * 34, k = this.kam; k.position.set(0, -0.1, this.H / i.s / (2 * TAN)); k.rotation.z = q * 0.03 * Math.sin(t * 1.3); k.setViewOffset(this.W, this.H, this.W / 2 - i.x + q * 16 * Math.sin(t), this.H / 2 - i.y + q * 16 * Math.sin(t * 1.21 + 2), this.W, this.H); k.updateMatrixWorld(); this._flugtakt(dt); this._funkentakt(dt); this.ru.zeit.value = this.zeit;
   }
   male(danach) {
-    const r = this.r; r.setViewport(0, 0, this.W, this.H); r.clear(); r.render(this.szene, this.kam); if (this.glaeser.size) this._maleGlaeser(); r.clearDepth(); r.render(this.vorn, this.kam); danach?.();
+    const r = this.r; r.setViewport(0, 0, this.W, this.H); r.clear(); if (this.flug) r.render(this.flug.szene, this.flug.kam); else r.render(this.szene, this.kam); if (this.glaeser.size) this._maleGlaeser(); r.clearDepth(); r.render(this.vorn, this.kam); danach?.();
   }
   /* Zu langsam? Dann lieber weniger Bildpunkte als Ruckeln */
   miss(ms) { this.bilder++; if (this.bilder < 40) return; this.lang = this.lang * 0.95 + ms * 0.05; if (this.bilder % 45 === 0 && this.lang > 24 && this.dichte > 1) { this.dichte = Math.max(1, this.dichte - 0.35); this.lang = 16; } }
