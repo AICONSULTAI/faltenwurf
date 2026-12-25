@@ -1,0 +1,14 @@
+{
+  "name": "faltenwurf",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Partyspiel für ein bis acht Leute: hässliche Gesichter verschönern, vom Facial bis zur offenen Operation",
+  "type": "module",
+  "scripts": {
+    "start": "node server/local.mjs",
+    "version:setzen": "node werkzeug/version.mjs",
+    "test": "node --test tests/*.test.mjs && node werkzeug/version.mjs --pruefen",
+    "test:browser": "node tests/browser.mjs",
+    "deploy": "npx wrangler deploy"
+  }
+}

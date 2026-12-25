@@ -75,7 +75,7 @@ float n0(vec3 p){ return rausch(p*21.); }
 void main(){
   vec2 uv=karte(vB); vec4 F=texture2D(farbe,uv); vec4 M=texture2D(material,uv); vec3 N=normalize(vN), V=normalize(cameraPosition-vW); if(op.w>.5&&!gl_FrontFacing) N=-N; if(dot(N,V)<0.) N=normalize(N+V*(.02-dot(N,V)));
   float mk=smoothstep(.35,.6,M.b); if(nurMaske>.5&&mk<.5) discard;
-  float os=-1., oc=0.; if(op.x>.5){ os=opS(vB); if(op.w>.5) os=-os; if(os>0.) discard; float r=abs(opR(vB)), t=op.x<1.5?(opG.y-vB.y)/(opG.y-opG.x):(atan(vB.x,vB.z)+1.62)/3.24; if(op.x<1.5) r=abs(atan(vB.x,max(vB.z,-.2))-.02-.018*sin(vB.y*9.))*.72; if(vB.z>-.1||op.x>1.5) oc=step(t,op.z)*step(0.,t)*step(.001,op.z)*(smoothstep(.011,.006,r)+.45*smoothstep(.05,.01,r+.035*(n0(vB)-.4))); }
+  float os=-1., oc=0., om=0.; if(op.x>.5){ os=opS(vB); if(op.w>.5) os=-os; if(os>0.) discard; float r=abs(opR(vB)), t=op.x<1.5?(opG.y-vB.y)/(opG.y-opG.x):(atan(vB.x,vB.z)+1.62)/3.24; if(op.x<1.5) r=abs(atan(vB.x,max(vB.z,-.2))-.02-.018*sin(vB.y*9.))*.72; if(vB.z>-.1||op.x>1.5) oc=step(t,op.z)*step(0.,t)*step(.001,op.z)*(smoothstep(.011,.006,r)+.45*smoothstep(.05,.01,r+.035*(n0(vB)-.4))); if(vB.z>-.1||op.x>1.5) om=step(op.z,t)*step(0.,t)*step(t,1.)*step(op.y,.01)*step(op.w,.5)*smoothstep(.017,.010,r)*smoothstep(.36,.28,abs(fract(t*15.)-.5)); }
   float n1=wolke(vB*2.6+5.), n2=rausch(vB*46.), poren=rausch(vB*88.);
   float fh=falten(vB)*(1.-mk); vec3 fg=vec3(0.); if(mk<.99){ const float e=.0035; fg=(vec3(falten(vB+vec3(e,0.,0.)),falten(vB+vec3(0.,e,0.)),falten(vB+vec3(0.,0.,e)))*(1.-mk)-fh)/e; }
   vec3 z=h33(floor(vB*17.)); vec3 zp=(floor(vB*17.)+.25+.5*z)/17.; float mit=step(1.-dreck*.62,h31(floor(vB*17.)+9.))*smoothstep(.0155,.007,length(vB-zp))*smoothstep(.2,.5,vB.z)*step(.004,dreck);
@@ -89,7 +89,7 @@ void main(){
   float sch=dreck*smoothstep(.42,.75,wolke(vB*3.7+11.))*smoothstep(-.1,.5,vB.z); c=mix(c,c*vec3(.52,.47,.26),sch*.8); c=mix(c,vec3(.03,.025,.02),mit*.95);
   c*=1.+fh*.5; c=mix(c,c*vec3(1.05,.72,.70),-fh*.35); c=mix(c,lin(F.rgb/max(F.a,.004)),F.a);
   if(op.w>.5&&!gl_FrontFacing){ c=mix(vec3(.80,.70,.55),vec3(.62,.12,.10),smoothstep(.35,.8,n1)); }
-  if(op.x>.5){ c=mix(c,vec3(.33,.01,.015),clamp(oc,0.,1.)); if(op.y>.01){ float k=-os; vec3 fe=mix(vec3(.80,.50,.13),vec3(.95,.74,.36),n2); c=mix(c,vec3(.55,.03,.03),smoothstep(.13,.02,k+.07*(n1-.4))*.72); c=mix(c,fe,smoothstep(.050,.040,k)); c=mix(c,vec3(.36,.012,.02),smoothstep(.013,.008,k)); } }
+  if(op.x>.5){ c=mix(c,vec3(.10,.015,.34),om*.95); c=mix(c,vec3(.33,.01,.015),clamp(oc,0.,1.)); if(op.y>.01){ float k=-os; vec3 fe=mix(vec3(.80,.50,.13),vec3(.95,.74,.36),n2); c=mix(c,vec3(.55,.03,.03),smoothstep(.13,.02,k+.07*(n1-.4))*.72); c=mix(c,fe,smoothstep(.050,.040,k)); c=mix(c,vec3(.36,.012,.02),smoothstep(.013,.008,k)); } }
   float rau=mix(.46,.36,vM.x)-dreck*.13*smoothstep(.3,.6,n1); rau=mix(rau,.2,M.r*F.a); float glanz=1.+dreck*1.1;
   if(mk>.01){ vec3 mc=mix(maske,maske*1.12+.06,trocken); mc*=.9+.2*n1; c=mix(c,mc,mk); rau=mix(rau,mix(.22,.7,trocken),mk); }
 
@@ -111,7 +111,7 @@ export const FLEISCH_F = GEMEIN + OPSCHNITT + /* glsl */`
 #define NM ${MUSKELN}
 varying vec3 vB, vN, vW, vNb; varying vec4 vL; varying vec2 vM; uniform vec4 mA[NM]; uniform vec4 mB[NM]; uniform vec4 mC[NM]; uniform vec3 stoff; uniform mat3 dreh; uniform float zeit;
 void main(){
-  float s=opS(vB); if(s<(op.x>1.5?-.05:-.3)||(op.x>1.5&&s>.045)) discard; vec3 V=normalize(cameraPosition-vW), p=vB, nb=normalize(vNb), kipp=vec3(0.); float n1=wolke(p*7.), n2=rausch(p*60.), nass=1.; vec3 c;
+  float s=opS(vB), wi=atan(vB.x,max(vB.z,-.2)); if(op.x>1.5?(s<-.05||s>.045):(wi<-.3||wi>op.y*opG.z+.3||vB.y<opG.x-.12)) discard; vec3 V=normalize(cameraPosition-vW), p=vB, nb=normalize(vNb), kipp=vec3(0.); float n1=wolke(p*7.), n2=rausch(p*60.), nass=1.; vec3 c;
   if(op.x>1.5){ float r=(s+.05)/.095; c=mix(vec3(.93,.85,.68),vec3(.82,.70,.52),n1); c=mix(c,vec3(.55,.10,.08),smoothstep(.55,.75,rausch(p*44.))*smoothstep(.35,.5,r)*smoothstep(.95,.8,r)*.8); c*=mix(1.,.72,step(.97,r)); nass=.6; }
   else { vec3 q=p*15., i0=floor(q-.5); float d1=9., d2=9.; for(int i=0;i<8;i++){ vec3 o=i0+vec3(float(i&1),float((i>>1)&1),float((i>>2)&1)); float r=length(q-o-h33(o)); if(r<d1){ d2=d1; d1=r; } else d2=min(d2,r); } float lob=smoothstep(0.,.35,d2-d1); c=mix(vec3(.70,.36,.10),vec3(.96,.75,.36),lob*(.6+.5*n1)); c=mix(c,vec3(.93,.86,.74),smoothstep(.52,.7,n1)*.55);
     for(int i=0;i<NM;i++){ vec4 A=mA[i],B=mB[i],C=mC[i]; if(C.x<-.5) continue; float m=0., f=0., t=0., rand=0.; vec3 k=vec3(0.);

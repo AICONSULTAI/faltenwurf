@@ -7,7 +7,7 @@ import { saubererCode } from './netz.js';
 import { wecke, stelle, musikTakt, TON } from './ton.js';
 
 const $ = s => document.querySelector(s), titel = $('#titel'), fest = $('.fest'), fehler = $('#codefehler'), code = $('#code');
-for (const [h, t] of [...ZEUG.map(z => z.lehre), ['Retten', 'Zum Schluss Perücke, Lippenstift und sehr viel Glitzer. Das Wartezimmer stimmt ab: schönstes Gesicht, irrstes Gesicht. Beides zählt gleich viel.']]) { const a = document.createElement('article'); a.className = 'akt'; a.innerHTML = '<h2></h2><p></p>'; a.children[0].textContent = h; a.children[1].textContent = t; fest.append(a); }
+for (const [h, t] of [...ZEUG.map(z => z.lehre), ['Aufmachen', 'Große OP, alle gleichzeitig: halbes Gesicht oder Schädel. Wer die A. facialis nicht kennt, lernt sie kennen. Sie spritzt.'], ['Retten', 'Zum Schluss Perücke, Lippenstift und sehr viel Glitzer. Das Wartezimmer stimmt ab: schönstes Gesicht, irrstes Gesicht. Beides zählt gleich viel.']]) { const a = document.createElement('article'); a.className = 'akt'; a.innerHTML = '<h2></h2><p></p>'; a.children[0].textContent = h; a.children[1].textContent = t; fest.append(a); }
 Object.assign(TON, merke.lies('ton', {}));
 let buehne, landung, spiel, letzte = 0, arbeitet = false;
 function bild(t) { requestAnimationFrame(bild); const roh = t - letzte, dt = Math.min(0.05, roh / 1000 || 0.016); if (letzte && roh < 400) buehne.miss(roh); letzte = t; if (spiel.laeuft) spiel.takt(dt); else landung.takt(dt); buehne.takt(dt); buehne.male(spiel.laeuft ? null : () => landung.male(dt)); musikTakt(); }

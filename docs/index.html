@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Faltenwurf</title>
 <meta name="claude:search" content="Mehrspieler-Browserspiel: hässliche Gesichter verschönern, Makel auf Mitspieler werfen">
-<meta name="description" content="Partyspiel für 1 bis 8 Leute im Browser: Verschönere ein furchtbares Gesicht mit Finger, Wachs, Botox und Hammer. Was du sauber entfernst, landet bei deinen Mitspielern.">
+<meta name="description" content="Partyspiel für 1 bis 8 Leute im Browser: Verschönere ein furchtbares Gesicht mit Finger, Wachs, Botox, Hammer und Skalpell. Was du sauber entfernst, landet bei deinen Mitspielern.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#7E0A28">
 <meta property="og:title" content="Faltenwurf">
@@ -12,13 +12,67 @@
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://aiconsultai.github.io/faltenwurf/bilder/vorschau.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="bilder/icon-180.png">
 <link rel="manifest" href="app.webmanifest">
-<!-- importmap:anfang --><!-- importmap:ende -->
+<!-- importmap:anfang -->
+<script type="importmap">
+{
+ "imports": {
+  "./js/anatomie.js": "./js/anatomie.js?v=2182a307",
+  "./js/buehne.js": "./js/buehne.js?v=b5ed76ba",
+  "./js/dinge.js": "./js/dinge.js?v=35a5c708",
+  "./js/extern/three.core.min.js": "./js/extern/three.core.min.js?v=0e9dd279",
+  "./js/extern/three.module.min.js": "./js/extern/three.module.min.js?v=86bcee24",
+  "./js/form.js": "./js/form.js?v=f644de41",
+  "./js/gesicht.js": "./js/gesicht.js?v=b40de34c",
+  "./js/hand.js": "./js/hand.js?v=a67766d7",
+  "./js/ki.js": "./js/ki.js?v=0ecda467",
+  "./js/konfig.js": "./js/konfig.js?v=03d6c14b",
+  "./js/kopf.js": "./js/kopf.js?v=132140ba",
+  "./js/landung.js": "./js/landung.js?v=e1fc504b",
+  "./js/netz.js": "./js/netz.js?v=4d457ee4",
+  "./js/op.js": "./js/op.js?v=d972ea49",
+  "./js/partie.js": "./js/partie.js?v=1bba4da8",
+  "./js/qr.js": "./js/qr.js?v=6de268fe",
+  "./js/relief.js": "./js/relief.js?v=74692f11",
+  "./js/schminke.js": "./js/schminke.js?v=a3d8bcd8",
+  "./js/shader.js": "./js/shader.js?v=246d02e3",
+  "./js/spiel.js": "./js/spiel.js?v=39b6eb1f",
+  "./js/ton.js": "./js/ton.js?v=196a8c69",
+  "./js/tuch.js": "./js/tuch.js?v=ea4d01a7",
+  "./js/zeichen.js": "./js/zeichen.js?v=c6518230"
+ }
+}
+</script>
+<link rel="modulepreload" href="js/anatomie.js?v=2182a307">
+<link rel="modulepreload" href="js/buehne.js?v=b5ed76ba">
+<link rel="modulepreload" href="js/dinge.js?v=35a5c708">
+<link rel="modulepreload" href="js/extern/three.core.min.js?v=0e9dd279">
+<link rel="modulepreload" href="js/extern/three.module.min.js?v=86bcee24">
+<link rel="modulepreload" href="js/form.js?v=f644de41">
+<link rel="modulepreload" href="js/gesicht.js?v=b40de34c">
+<link rel="modulepreload" href="js/hand.js?v=a67766d7">
+<link rel="modulepreload" href="js/ki.js?v=0ecda467">
+<link rel="modulepreload" href="js/konfig.js?v=03d6c14b">
+<link rel="modulepreload" href="js/kopf.js?v=132140ba">
+<link rel="modulepreload" href="js/landung.js?v=e1fc504b">
+<link rel="modulepreload" href="js/netz.js?v=4d457ee4">
+<link rel="modulepreload" href="js/op.js?v=d972ea49">
+<link rel="modulepreload" href="js/partie.js?v=1bba4da8">
+<link rel="modulepreload" href="js/qr.js?v=6de268fe">
+<link rel="modulepreload" href="js/relief.js?v=74692f11">
+<link rel="modulepreload" href="js/schminke.js?v=a3d8bcd8">
+<link rel="modulepreload" href="js/shader.js?v=246d02e3">
+<link rel="modulepreload" href="js/spiel.js?v=39b6eb1f">
+<link rel="modulepreload" href="js/ton.js?v=196a8c69">
+<link rel="modulepreload" href="js/tuch.js?v=ea4d01a7">
+<link rel="modulepreload" href="js/zeichen.js?v=c6518230">
+<!-- importmap:ende -->
 <link rel="preload" href="css/schriften/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/schriften.css">
-<link rel="stylesheet" href="css/stil.css">
+<link rel="stylesheet" href="css/schriften.css?v=5a67c1f1">
+<link rel="stylesheet" href="css/stil.css?v=cd735246">
 </head>
 <body class="titelseite">
 <canvas id="bild" aria-hidden="true"></canvas>
@@ -45,7 +99,7 @@
   </section>
   <section class="schluss">
     <h2>Der Nächste, bitte.</h2>
-    <p>Ein bis acht Leute, jeder am eigenen Handy oder Laptop. Kein Konto, keine App, keine Haftung.</p>
+    <p>Ein bis acht Leute, jeder am eigenen Handy oder Laptop. Kein Konto, keine App, keine Haftung. Bei der großen OP fließt viel Blut, die lässt sich im Wartezimmer abwählen.</p>
     <div class="tuer"><button class="etikett gross" data-tu="eroeffnen">Praxis eröffnen</button><button class="etikett dunkel" data-tu="ueben">Allein pfuschen</button></div>
     <p class="klein">Hier werden keine Fotos hochgeladen und keine echten Menschen behandelt. Alle Köpfe sind gerechnet. <a href="https://github.com/AICONSULTAI/faltenwurf">Quelltext</a></p>
   </section>
@@ -54,6 +108,6 @@
 <div id="spiel" hidden></div>
 <div id="ansager" class="nurleser" aria-live="polite"></div>
 <noscript><p class="kein">Faltenwurf braucht JavaScript und WebGL.</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=2b94f477"></script>
 </body>
 </html>

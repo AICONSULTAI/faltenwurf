@@ -26,7 +26,7 @@ export class Partie {
   }
   _runde() { this.r++; this.k = this.cfg.kunde >= 0 ? this.cfg.kunde % KUNDEN.length : this.folge[(this.r - 1) % this.folge.length]; this.s = 1 + Math.floor(this.z() * 9e5); this.erg = {}; for (const b of this.bots.values()) b.neu(this.k, this.s); this._phase('ansage', ZEITEN.ansage); }
   _phase(ph, rest) { this.ph = ph; this.rest = rest; this.n++; this.neuerStand = true; this.feierabend = false; }
-  wert(id) { const b = this.bots.get(id); if (b) return b.g.wert(); const g = this.teile.get('g_' + id); try { return g[0] === this.r ? Gesicht.lies(g[1]).wert() : Gesicht.neu(this.k, this.s).wert(); } catch { return 0; } }
+  wert(id) { const b = this.bots.get(id); if (b) return b.g.wert(); const g = this.teile.get('g_' + id); try { return (g?.[0] === this.r ? Gesicht.lies(g[1]) : Gesicht.neu(this.k, this.s)).wert(); } catch { return 0; } }
   gesicht(id) { const b = this.bots.get(id); if (b) return b.g; const g = this.teile.get('g_' + id); try { return Gesicht.lies(g[1]); } catch { return null; } }
   /* Stand einer Operation: [Runde, Schnitt, offen, Stiche, Punkte, fertig, schlaff] */
   opStand(id) { const b = this.bots.get(id); if (b?.op) return [this.r, ...b.opTeil()]; const o = this.teile.get('o_' + id); return Array.isArray(o) && o[0] === this.r ? [0, 1, 2, 3, 4, 5, 6].map(i => +o[i] || 0) : [this.r, 0, 0, 0, 0, 0, 0]; }
@@ -54,6 +54,6 @@ export class Partie {
   }
   _frisch(id) { const g = this.teile.get('g_' + id); try { return g[0] === this.r ? Gesicht.lies(g[1]) : null; } catch { return null; } }
   zurueck() { this.sp = this.sp.filter(p => !p.id.startsWith('ki') && p.da); for (const p of this.sp) { p.bot = 0; p.punkte = 0; } this.bots.clear(); this._phase('lobby', 0); }
-  stand() { return { v: PROTO, n: this.n, ph: this.ph, t: Math.max(0, Math.round(this.rest * 10) / 10), r: this.r, k: this.k, s: this.s, i: this.i, c: [this.cfg.runden, this.cfg.gegner, this.cfg.staerke, this.cfg.kunde, this.cfg.op], sp: this.sp.map(p => [p.id, p.name, p.farbe, p.bot, p.punkte]), e: this.erg, f: this.feierabend || 0 }; }
+  stand() { return { v: PROTO, g: this.uid, n: this.n, ph: this.ph, t: Math.max(0, Math.round(this.rest * 10) / 10), r: this.r, k: this.k, s: this.s, i: this.i, c: [this.cfg.runden, this.cfg.gegner, this.cfg.staerke, this.cfg.kunde, this.cfg.op], sp: this.sp.map(p => [p.id, p.name, p.farbe, p.bot, p.punkte]), e: this.erg, f: this.feierabend || 0 }; }
 }
 export const liesStand = d => { if (!d || d.v !== PROTO || !Array.isArray(d.sp)) return null; return { ...d, c: { runden: d.c[0], gegner: d.c[1], staerke: d.c[2], kunde: d.c[3], op: d.c[4] }, sp: d.sp.slice(0, MAX_SPIELER).map(([id, name, farbe, bot, punkte]) => ({ id: String(id), name: saubererName(name) || 'Gast', farbe: Math.min(FARBEN.length - 1, Math.max(0, farbe | 0)), bot: !!bot, punkte: punkte | 0 })) }; };

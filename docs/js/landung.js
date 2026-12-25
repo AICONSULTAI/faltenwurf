@@ -5,10 +5,11 @@ import { Kopf, leer, vorbacken } from './kopf.js';
 import { klemme, weich, misch } from './form.js';
 import { gegenden } from './hand.js';
 import { Relief } from './relief.js';
+import { schnittplan, stichplan, adernplan } from './anatomie.js';
 import { Leinwand, karte, kiSchminke, liesStriche, packeStrich } from './schminke.js';
 import { ZEUG, TUCH_OP, TUCH_SCHMINKE, TUCH_GALA } from './konfig.js';
 
-const NR = 0, V3 = (a = 0, b = 0, c = 0) => new T.Vector3(a, b, c), AKTE = ZEUG.length + 1;
+const NR = 0, V3 = (a = 0, b = 0, c = 0) => new T.Vector3(a, b, c), AKTE = ZEUG.length + 2;
 /* Beispielgesicht */
 const VORHER = () => { const g = leer(); for (const i of [0, 1, 3, 5, 8, 10, 13, 15, 18, 21]) g.pickel[i] = 1; g.haar[0] = 1.1; g.haar[5] = 0; g.falte = [1, 1, 1, 1, 1, 0, 0, 0]; g.fett = [1.1, 0.9, 0.9, 1, 1]; g.mangel = [0.9, 0, 0]; g.knick = [-0.95, 0, 0.9]; g.dreck = 0.75; g.zahn = 1; return g; };
 export class Landung {
@@ -33,7 +34,7 @@ export class Landung {
     const B = this.b, H = B.H, W = B.W; this.masse(); const hub = klemme(scrollY / (H * 0.92)); this.hub = hub; const r = this.kur.getBoundingClientRect(), s = klemme(-r.top / Math.max(1, r.height - innerHeight)), q = klemme(s * (AKTE + 0.25) - 0.02, 0, AKTE - 0.001), a = Math.floor(q), l = q - a;
     this.akte.forEach((e, i) => { const x = i === a ? 1 : 0, d = q - i, st = i === AKTE - 1 ? weich(0.02, 0.16, d) : weich(0.02, 0.14, d) * (1 - weich(0.86, 0.98, d)), an = hub > 0.75 ? st * x : 0; if (e._st !== an) { e._st = an; e.style.opacity = an.toFixed(3); e.style.transform = this.ruhig ? 'none' : `translateY(${((1 - weich(0.02, 0.2, d)) * 34).toFixed(1)}px)`; e.style.visibility = an > 0.01 ? 'visible' : 'hidden'; } });
     if (hub >= 1) { this.selbst = 0; } if (this.zeiger.st > 0) this.relief.zeiger(this.zeiger.x, this.zeiger.y, hub > 0.3 ? 0 : 1); else { this.selbst += dt; const t = this.selbst; this.relief.zeiger(W * (0.5 + 0.42 * Math.sin(t * 0.43)), H * (0.44 + 0.3 * Math.sin(t * 0.61 + 1)), this.ruhig || hub > 0.3 ? 0 : 0.8 * weich(0.2, 0.9, Math.sin(t * 0.5) * 0.5 + 0.5)); }
-    if (this.hoch) B.rahmen({ x: 0, y: H * 0.07, w: W, h: H * 0.56 }, { breit: 2.45, hoch: 3 }); else B.rahmen({ x: W * 0.4, y: H * 0.04, w: W * 0.6, h: H * 0.92 }, { breit: 2.9, hoch: 3.25 }); B.stoff(a >= 8 ? TUCH_SCHMINKE : TUCH_OP, a >= 8 ? 1 : 0.2); if (!this.da) return;
+    if (this.hoch) B.rahmen({ x: 0, y: H * 0.07, w: W, h: H * 0.56 }, { breit: 2.45, hoch: 3 }); else B.rahmen({ x: W * 0.4, y: H * 0.04, w: W * 0.6, h: H * 0.92 }, { breit: 2.9, hoch: 3.25 }); B.stoff(a >= 9 ? TUCH_SCHMINKE : TUCH_OP, a >= 9 ? 1 : 0.2); if (!this.da) return;
     const K = this.kopf, g = VORHER(), O = K.form.orte, F = K.F, G = this.geg, m = K.miene, fertig = i => a > i || (a === i && l > 0.72), w = klemme((l - 0.16) / 0.5), zu = weich(0, 0.16, l), ab = weich(0.74, 0.92, l); let ziel = null, op = { n: V3(0, 0, 1), haelt: false, u: 0 }, greif = null, creme = 0; m.kiefer = 0; m.schreck = 0; m.auf = 0.62; m.mund = -0.45 + q * 0.13; m.braue = 0;
     const setz = (p, n = [0, 0, 1]) => { ziel = this._an(p, n); op.n = K.weltrichtung(n); };
     // 0 Finger
@@ -53,10 +54,12 @@ export class Landung {
       if (creme < this.cremeStand) { this.lw.cremeWeg(); this.cremeStand = 0; } while (this.cremeStand < creme) { const i = this.cremeStand++, c = this.creme[i], v = this.creme[i % 7 ? i - 1 : i]; this.lw.creme(v, c, 0.2); } }
     // 7 Bürste
     if (a >= 7) { g.zahn = a > 7 ? 0 : 1 - w; if (a === 7) { const o = G.zahn[0]; setz([Math.sin(w * 34) * 0.2, o[1] + 0.01, o[2] + 0.02]); op.haelt = w > 0 && w < 1; m.kiefer = 0.12 * zu * (1 - ab); m.mund = 0.6; if (op.haelt && Math.random() < dt * 16) B.funken(ziel, { n: 2, farben: ['#fff', '#DDF6FF'], tempo: 0.9, gross: 0.09, dauer: 0.9, schwer: 2.4 }); } }
-    // 8 Schminke
-    { const n = a === 8 ? Math.min(this.schminke.length, Math.floor(klemme(l / 0.55) * (this.schminke.length + 0.01))) : 0; if (n < this.schminkStand) { this.lw.leeren(); this.cremeStand = 0; this.schminkStand = 0; } while (this.schminkStand < n) this.lw.strich(this.schminke[this.schminkStand++]); this.lw.neu(); const p = a === 8 && l > 0.6; if (p !== this.putz) { this.putz = p; K.putze(p ? { h: 2, hf: 4, k: [6, 3] } : {}); if (p) { B.funken(V3(0, 1.2, 0.8), { n: 26, farben: ['#FFE27A', '#fff', '#FF9AD0'], stern: true, tempo: 1.8, gross: 0.12, schwer: 0.4 }); K.schubs(0, 2, 0); } } if (a === 8) { m.mund = 0.95; m.auf = 0.72; m.braue = 0.3; } }
-    this.aAlt = a; K.zeige(g); K.greif = greif; const frei = hub < 0.7 || a >= 8; if (!frei) { B.werkzeug(a); if (ziel) { const weit = Math.max(1 - zu, ab); ziel.x += weit * 1.7; ziel.y += weit * 0.5; ziel.z += weit * 0.4; } B.fuehre(ziel, { ...op, gross: this.hoch ? 0.95 : 0.9 }, dt); if (ziel) K.blick.set(ziel.x * 0.8, ziel.y * 0.8, 3); } else { B.fuehre(null); B.frischZ = true; K.blick.set(this.zeiger.st ? (this.zeiger.x / W - 0.6) * 5 : 0.3 * Math.sin(B.zeit * 0.7), this.zeiger.st ? (0.5 - this.zeiger.y / H) * 4 : 0.1, 5); }
-    K.schau.x = (this.hoch ? 0 : -0.14) + 0.1 * Math.sin(q * 1.4); K.umgebung(B.umgebung); K.takt(dt);
+    // 8 Große OP: aufschneiden, aufklappen, zeigen, zunähen
+    { if (a === 8) { const G4 = K.U.opG.value, S = this.linie ||= schnittplan(K.form, 1, G4), N = this.naehte ||= stichplan(K.form, 1, G4), c = klemme(l / 0.26), o = weich(0.28, 0.42, l) * (1 - weich(0.7, 0.8, l)), n = Math.floor(klemme((l - 0.8) / 0.14) * 9.01), f = weich(0.44, 0.68, l); K.op({ art: 1, offen: o, schnitt: c }); K.naht(n ? 1 : 0, n); if (o < 0.05 && !n) { const q2 = S[Math.min(30, Math.floor(c * 30))]; setz(q2.p, q2.n); op.haelt = c > 0 && c < 1; this.zeug = 'skalpell'; } else if (n) { const q2 = N[Math.min(8, n)]; setz(q2.p, q2.n); op.haelt = true; this.zeug = 'nadel'; } else { const A = adernplan(K.form)[1].wege[0], q2 = A[Math.min(A.length - 1, Math.floor(f * A.length))]; setz(q2, [0.2, 0, 1]); this.zeug = 'klemme'; K.zeigeTeil('a_facialis', o > 0.9 ? 0.6 : 0); K.zeigeTeil('orb_oculi', o > 0.9 && f > 0.75 ? 0.4 : 0); } m.schreck = 0.5 * o; m.mund = -0.3; this.opDreh = -0.42 * o; } else { this.zeug = ''; this.opDreh = 0; if (hub > 0.5 || a < 8) { K.op(null); K.naht(a > 8 ? 1 : 0, a > 8 ? 9 : 0); } } }
+    // 9 Schminke
+    { const n = a === 9 ? Math.min(this.schminke.length, Math.floor(klemme(l / 0.55) * (this.schminke.length + 0.01))) : 0; if (n < this.schminkStand) { this.lw.leeren(); this.cremeStand = 0; this.schminkStand = 0; } while (this.schminkStand < n) this.lw.strich(this.schminke[this.schminkStand++]); this.lw.neu(); const p = a === 9 && l > 0.6; if (p !== this.putz) { this.putz = p; K.putze(p ? { h: 2, hf: 4, k: [6, 3] } : {}); if (p) { B.funken(V3(0, 1.2, 0.8), { n: 26, farben: ['#FFE27A', '#fff', '#FF9AD0'], stern: true, tempo: 1.8, gross: 0.12, schwer: 0.4 }); K.schubs(0, 2, 0); } } if (a === 9) { m.mund = 0.95; m.auf = 0.72; m.braue = 0.3; } }
+    this.aAlt = a; K.zeige(g); K.greif = greif; const frei = hub < 0.7 || a >= 9; if (!frei) { a === 8 ? B.werkzeug(9, this.zeug) : B.werkzeug(a); if (ziel) { const weit = Math.max(1 - zu, ab); ziel.x += weit * 1.7; ziel.y += weit * 0.5; ziel.z += weit * 0.4; } B.fuehre(ziel, { ...op, gross: this.hoch ? 0.95 : 0.9 }, dt); if (ziel) K.blick.set(ziel.x * 0.8, ziel.y * 0.8, 3); } else { B.fuehre(null); B.frischZ = true; K.blick.set(this.zeiger.st ? (this.zeiger.x / W - 0.6) * 5 : 0.3 * Math.sin(B.zeit * 0.7), this.zeiger.st ? (0.5 - this.zeiger.y / H) * 4 : 0.1, 5); }
+    K.schau.x = (this.opDreh || 0) + (this.hoch ? 0 : -0.14) + 0.1 * Math.sin(q * 1.4); K.umgebung(B.umgebung); K.takt(dt);
   }
   male(dt) { if (this.wach) this.relief.male(dt, this.hub * 1.03); }
 }
