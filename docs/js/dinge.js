@@ -63,6 +63,9 @@ export function perueckeGeo(typ, nr, F) {
   if (typ === 6) for (const s of [-1, 1]) { bau.kugel([s * (a + 0.56), -1.25, -0.1], [0.12, 0.1, 0.1], '#E8344E', 0.8, 0); for (const t of [-1, 1]) bau.kugel([s * (a + 0.56) + t * 0.13, -1.2, -0.06], [0.13, 0.1, 0.05], '#E8344E', 0.8, 0); }
   const g = bau.fertig(); cache.set(k, g); return g;
 }
+/* Fertig gekämmt aus dem Hintergrund */
+export function merkeHaar(typ, nr, d) { const g = new T.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['ton', 3], ['stoffart', 2]]) g.setAttribute(k, new T.BufferAttribute(d[k], n)); g.setIndex(new T.BufferAttribute(d.index, 1)); if (!cache.has('p' + typ + '.' + nr)) cache.set('p' + typ + '.' + nr, g); }
+export const haarFertig = (typ, nr) => !typ || cache.has('p' + typ + '.' + nr);
 /* Womit das Tuch bei hohen Frisuren zusammenstößt: [x, y, z, rx, ry, rz] */
 export const haarHuelle = (typ, F) => { const o = F.schaedelY + F.schaedel[1], a = F.schaedel[0]; return { 1: [[0.1, o, 0.2, a + 0.3, 0.4, 0.7]], 2: [[0, o + 0.4, -0.1, 0.72, 1.1, 0.72]], 3: [[0, o - 0.3, -0.1, a + 0.35, 0.8, 1.15]], 5: [[0, o + 0.05, 0, 0.2, 0.7, 1.2]], 7: [[0, F.schaedelY, 0, a + 0.24, F.schaedel[1] + 0.18, F.schaedel[2] + 0.24]] }[typ] || []; };
 
@@ -75,7 +78,23 @@ export function kramGeo(typ, nr, F) {
     case 3: for (let i = 0; i < 26; i++) { const w = -1.75 + (i / 25) * 3.5; b.kugel([Math.sin(w) * 0.6, -1.2 - 0.18 * Math.cos(w) + (F.hals - 0.4), Math.cos(w) * 0.56 - 0.02], 0.062, '#F7F0E4', 0.93, 0, 12); } for (const s of [-1, 1]) { b.kugel([s * (ox + 0.05), oy - oh * 1.06, oz + 0.06], 0.075, '#F7F0E4', 0.93, 0, 14); b.kugel([s * (ox + 0.05), oy - oh * 0.86, oz + 0.07], 0.025, '#F0B429', 0.95, 1, 8); } break;
     case 4: for (let i = 0; i < 11; i++) { const w = -1.5 + (i / 10) * 3, x = Math.sin(w) * (F.schaedel[0] + 0.05), z = Math.cos(w) * (F.schaedel[2] + 0.02) - 0.08, y = F.schaedelY + F.schaedel[1] * 0.56 + 0.05 * Math.sin(i * 2), f = ['#FF7AC0', '#FFFFFF', '#FF7A45', '#9A63E6'][i % 4], M = Mx([x, y, z], [-0.35, w, i]); for (let j = 0; j < 6; j++) b.dazu(new T.SphereGeometry(1, 10, 8), new T.Matrix4().multiplyMatrices(M, Mx([Math.cos(j * 1.047) * 0.085, Math.sin(j * 1.047) * 0.085, 0.01], [0, 0, j * 1.047], [0.075, 0.045, 0.025])), f, 0.4); b.dazu(new T.SphereGeometry(1, 10, 8), new T.Matrix4().multiplyMatrices(M, Mx([0, 0, 0.03], [0, 0, 0], [0.042, 0.042, 0.03])), '#F4AE12', 0.3); b.dazu(new T.SphereGeometry(1, 8, 6), new T.Matrix4().multiplyMatrices(M, Mx([0.12, -0.09, -0.03], [0, 0, -0.6], [0.09, 0.035, 0.015])), '#3C9A4B', 0.4); } break;
     case 5: { b.dazu(new T.TorusGeometry(ar * 1.12, 0.03, 10, 40), Mx([ax, ay, zv - 0.02], [0, 0.12, 0]), '#F0B429', 0.95, 1); b.rohr([[ax + ar * 1.1, ay - 0.05, zv - 0.02], [ax + ar * 1.7, ay - 0.5, zv - 0.15], [ax + ar * 1.5, -1.1, 0.72]], 0.013, '#F0B429', 0.95, 1, 30, 6); break; }
-    default: for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const w = -0.95 + (i / 10) * 1.9, r = ar * 1.09, x = Math.sin(w) * r, z = Math.cos(w) * r, l = 0.2 + 0.05 * Math.cos(w * 2) + 0.05 * (s * w > 0 ? s * w : 0); b.rohr([[x, 0, z], [x * 1.25, 0.03, z * 1.35 + 0.02], [x * (1.35 + l * 0.6), 0.12 + l * 0.4, z * 1.35 + l * 0.5]].map(q => [q[0] + s * 10, q[1], q[2]]), 0.0105, '#17121A', 0.7, 0, 8, 5); }
+    default: for (let i = 0; i < 13; i++) { const w = -1.0 + (i / 12) * 2.0, x = Math.sin(w), z = Math.cos(w), l = 0.42 + 0.3 * Math.max(0, w) + 0.08 * (i % 2); b.rohr([[x, 0, z], [x * (1.05 + l * 0.5) + w * 0.06, -0.12 * l, z * (1 + l * 0.6)], [x * (1.05 + l * 0.8) + w * 0.18, 0.28 * l, z * (1 + l * 0.95)]], 0.045, '#17121A', 0.7, 0, 8, 5); }
+  }
+  const g = b.fertig(); cache.set(k, g); return g;
+}
+
+/* ---------------- Was durch die Luft fliegt ---------------- */
+export function wurfGeo(art) {
+  const k = 'w' + art; if (cache.has(k)) return cache.get(k); if (art === 'knick') return werkzeugGeo('hammer'); const b = new Bau(), z = i => { const v = Math.sin(i * 91.7) * 4375.5; return v - Math.floor(v); };
+  switch (art) {
+    case 'pickel': b.kugel([0, 0, 0], [0.2, 0.17, 0.2], '#E2334A', 0.8); b.kugel([0, 0.14, 0], 0.085, '#FFE27A', 0.95); break;
+    case 'warze': b.form((x, y, zz) => Math.hypot(x, y, zz) - 0.18 - 0.035 * Math.sin(x * 26) * Math.sin(y * 24 + 1) * Math.sin(zz * 25), [-0.3, -0.3, -0.3, 0.3, 0.3, 0.3], 0.035, '#8A4A32', 0.5); for (let i = 0; i < 3; i++) b.rohr([[0.03 * i, 0.15, 0], [0.05 + 0.08 * i, 0.3, 0.05], [0.16 * i - 0.05, 0.36, 0.1]], 0.008, '#221512', 0.5, 0, 8, 5); break;
+    case 'haar': for (let i = 0; i < 34; i++) { const a = z(i) * 6.28, r = 0.05 * z(i + 40), l = 0.32 + 0.2 * z(i + 80); b.rohr([[Math.cos(a) * r, -0.16, Math.sin(a) * r], [Math.cos(a) * r * 2, 0.02, Math.sin(a) * r * 2], [Math.cos(a) * (0.1 + l * 0.4), l * 0.6, Math.sin(a) * (0.1 + l * 0.4)]], 0.011, '#3A2016', 0.6, 0, 8, 4); } b.kugel([0, -0.16, 0], [0.09, 0.05, 0.09], '#F0A010', 0.95); break;
+    case 'falte': for (let j = 0; j < 3; j++) b.rohr(Array.from({ length: 9 }, (_, i) => [(i / 8 - 0.5) * 0.7, (j - 1) * 0.1 + 0.06 * Math.sin(i * 1.3 + j), 0.05 * Math.cos(i + j)]), 0.035 - 0.006 * j, '#B4705E', 0.6, 0, 40, 8); break;
+    case 'fett': b.form((x, y, zz) => smin(smin(kug(x, y, zz, 0.17), kug(x - 0.17, y + 0.06, zz, 0.11), 0.09), kug(x + 0.14, y - 0.1, zz + 0.05, 0.12), 0.09), [-0.4, -0.35, -0.3, 0.4, 0.35, 0.3], 0.035, '#F6D27A', 0.92); break;
+    case 'mangel': b.dreh([[0.001, -0.02], [0.13, 0.02], [0.2, 0.12], [0.205, 0.16], [0.19, 0.15], [0.12, 0.05], [0.001, 0.015]], new T.Matrix4(), STAHL, 0.95, 1); b.rohr([[0.19, 0.14, 0], [0.28, 0.4, 0], [0.33, 0.62, 0]], 0.028, STAHL, 0.95, 1, 16, 8); break;
+    case 'zahn': b.form((x, y, zz) => { let d = eiD(x, y - 0.06, zz, 0.17, 0.15, 0.13); d = smin(d, Math.min(eiD(x - 0.08, y + 0.14, zz, 0.06, 0.16, 0.07), eiD(x + 0.08, y + 0.14, zz, 0.06, 0.16, 0.07)), 0.06); return smax(d, -kug(x, y - 0.25, zz, 0.08), 0.08); }, [-0.25, -0.35, -0.22, 0.25, 0.28, 0.22], 0.034, '#D9B23A', 0.85); break;
+    default: b.form((x, y, zz) => Math.hypot(x, y * 1.3, zz) - 0.17 - 0.04 * Math.sin(x * 21 + 1) * Math.sin(y * 17) * Math.cos(zz * 19), [-0.3, -0.3, -0.3, 0.3, 0.3, 0.3], 0.035, '#5B4326', 0.75);
   }
   const g = b.fertig(); cache.set(k, g); return g;
 }

@@ -1,0 +1,59 @@
+/* Alles ist Stoff: Satin, OP-Tuch, eingenähte Webetiketten */
+:root {
+  --creme: #FFF6EA; --tinte: #1E1118; --kirsch: #C40F3C; --kirsch-tief: #7E0A28; --op: #0E8A6E; --op-tief: #064234; --lila: #8E55D8; --gruen: #4FE08A; --gelb: #FFD166;
+  --kurve: cubic-bezier(.16, 1, .3, 1); --ol: max(14px, env(safe-area-inset-left)); --or: max(14px, env(safe-area-inset-right)); --oo: max(10px, env(safe-area-inset-top)); --ou: max(10px, env(safe-area-inset-bottom));
+  font-family: Sofia, 'Arial Narrow', system-ui, sans-serif; color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: #1d0309; -webkit-text-size-adjust: 100%; scrollbar-color: var(--kirsch) #1d0309; }
+body { color: var(--creme); font-size: 18px; line-height: 1.35; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+body.imspiel { overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#bild { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100vh; height: 100lvh; display: block; z-index: 0; }
+h1, h2, h3 { font-family: Shrikhand, Georgia, serif; font-weight: 400; line-height: 1; letter-spacing: 0; text-wrap: balance; }
+p { text-wrap: pretty; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+a { color: inherit; text-underline-offset: .2em; }
+[hidden] { display: none !important; }
+::selection { background: var(--gelb); color: var(--tinte); }
+:focus-visible { outline: 3px solid var(--gelb); outline-offset: 3px; border-radius: 3px; }
+.nurleser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kein { position: fixed; inset: auto 20px 20px; font-weight: 700; }
+
+/* Webetikett: an den kurzen Enden festgenäht */
+.etikett { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: 9px 24px 10px; border: 0; border-radius: 3px; background: var(--creme); color: var(--kirsch-tief); font-weight: 800; font-size: 19px; line-height: 1.1; letter-spacing: .01em; box-shadow: 0 1px 0 #fff inset, 0 -2px 0 rgb(120 60 40 / .18) inset, 0 5px 14px rgb(20 0 6 / .38); transition: transform .35s var(--kurve), background-color .2s, box-shadow .35s var(--kurve); white-space: nowrap; }
+.etikett::before, .etikett::after { content: ''; position: absolute; inset-block: 6px; width: 0; border-left: 2px dashed currentColor; opacity: .6; }
+.etikett::before { left: 8px; } .etikett::after { right: 8px; }
+.etikett:active { transform: translateY(2px) scale(.985); box-shadow: 0 1px 4px rgb(20 0 6 / .4); }
+.etikett.dunkel { background: var(--kirsch-tief); color: var(--creme); box-shadow: 0 1px 0 rgb(255 255 255 / .12) inset, 0 5px 14px rgb(20 0 6 / .38); }
+.etikett.gross { min-height: 58px; font-size: 23px; padding-inline: 30px; }
+.etikett:disabled { opacity: .55; cursor: default; }
+@media (hover: hover) { .etikett:hover:not(:disabled) { transform: translateY(-2px); background: #fff; box-shadow: 0 10px 22px rgb(20 0 6 / .45); } .etikett.dunkel:hover:not(:disabled) { background: #981034; } }
+
+/* ---------- Titelseite ---------- */
+#titel { position: relative; z-index: 1; }
+.auftakt { --g: min(17.2vw, 36svh); min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--oo) + 9svh) var(--or) calc(var(--ou) + 26px) var(--ol); }
+h1 { height: calc(var(--g) * 1.25); font-size: 1px; color: transparent; }
+.ohnerelief h1 { font-size: var(--g); color: var(--creme); text-align: center; }
+.empfang { width: min(100%, 1180px); margin-inline: auto; display: grid; gap: 22px; }
+.satz { font-size: clamp(20px, 2.1vw, 27px); font-weight: 650; line-height: 1.24; max-width: 27em; text-shadow: 0 1px 14px rgb(60 0 16 / .6); }
+.tuer { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.beitritt { display: flex; align-items: center; background: var(--creme); color: var(--tinte); border-radius: 3px; box-shadow: 0 5px 14px rgb(20 0 6 / .38); }
+.beitritt label { padding-left: 16px; font-weight: 700; color: #6B4A50; }
+.beitritt input { width: 5.6ch; min-height: 58px; padding: 0 0 0 10px; border: 0; background: none; font-size: 25px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; outline: none; }
+.beitritt input::placeholder { color: #9a7a80; }
+.beitritt:focus-within { outline: 3px solid var(--gelb); outline-offset: 3px; }
+.beitritt .etikett { min-height: 46px; margin: 6px; background: var(--kirsch-tief); color: var(--creme); box-shadow: none; }
+.fehler { min-height: 1.35em; font-weight: 700; color: #fff; } .fehler:not(:empty) { background: var(--kirsch-tief); padding: 6px 12px; border-radius: 3px; justify-self: start; }
+.kur { height: 640svh; } .fest { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.akt { position: absolute; left: max(6vw, var(--ol)); top: 50%; translate: 0 -50%; width: min(38vw, 520px); visibility: hidden; text-shadow: 0 2px 22px rgb(0 30 22 / .55); will-change: opacity, transform; }
+.akt h2 { font-size: clamp(52px, 7.2vw, 112px); margin-bottom: 18px; } .akt p { font-size: clamp(20px, 1.75vw, 25px); font-weight: 600; line-height: 1.32; max-width: 24em; }
+.schluss { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 14svh var(--or) calc(var(--ou) + 30px) max(6vw, var(--ol)); width: min(100%, 620px); }
+.schluss h2 { font-size: clamp(48px, 6.4vw, 96px); } .schluss p { font-size: clamp(20px, 1.75vw, 25px); font-weight: 600; } .schluss .klein { font-size: 16px; font-weight: 500; color: #F3E3F7; max-width: 32em; }
+@media (max-aspect-ratio: 100/105) {
+  .auftakt { --g: min(33.5vw, 20svh); padding-top: calc(var(--oo) + 7svh); } h1 { height: calc(var(--g) * 2.15); }
+  .ohnerelief h1 { font-size: min(17vw, 20svh); }
+  .tuer { flex-direction: column; align-items: stretch; } .beitritt input { flex: 1; width: 0; } .akt { left: 0; right: 0; top: auto; bottom: 0; translate: none; width: auto; padding: 90px var(--or) calc(var(--ou) + 34px) var(--ol); background: linear-gradient(to top, rgb(3 40 31 / .88) 30%, transparent); } .akt:last-child { background: linear-gradient(to top, rgb(48 18 92 / .88) 30%, transparent); }
+  .akt h2 { font-size: clamp(46px, 14vw, 76px); margin-bottom: 10px; } .akt p { font-size: 20px; min-height: 5.3em; } .schluss { justify-content: flex-end; background: linear-gradient(to top, rgb(48 18 92 / .92) 45%, transparent 80%); }
+}
+@media (max-height: 460px) and (orientation: landscape) { .akt h2 { font-size: 44px; } .akt p { font-size: 17px; } .auftakt { padding-top: calc(var(--oo) + 2svh); } .empfang { gap: 12px; } .satz { font-size: 17px; } .etikett.gross, .beitritt input { min-height: 48px; } }

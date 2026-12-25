@@ -1,1 +1,59 @@
-<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Faltenwurf</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#0b5f52;color:#fff;font:700 28px system-ui">Hier wird gleich verschönert.</body></html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Faltenwurf</title>
+<meta name="claude:search" content="Mehrspieler-Browserspiel: hässliche Gesichter verschönern, Makel auf Mitspieler werfen">
+<meta name="description" content="Partyspiel für 1 bis 8 Leute im Browser: Verschönere ein furchtbares Gesicht mit Finger, Wachs, Botox und Hammer. Was du sauber entfernst, landet bei deinen Mitspielern.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#7E0A28">
+<meta property="og:title" content="Faltenwurf">
+<meta property="og:description" content="Acht Geräte, null Zulassung. Was du sauber entfernst, fliegt deinen Mitspielern ins Gesicht.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aiconsultai.github.io/faltenwurf/bilder/vorschau.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="bilder/icon-180.png">
+<link rel="manifest" href="app.webmanifest">
+<!-- importmap:anfang --><!-- importmap:ende -->
+<link rel="preload" href="css/schriften/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/schriften.css">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body class="titelseite">
+<canvas id="bild" aria-hidden="true"></canvas>
+
+<main id="titel">
+  <section class="auftakt">
+    <h1>Faltenwurf</h1>
+    <div class="empfang">
+      <p class="satz">Acht Geräte, null Zulassung. Jeder Makel, den du sauber entfernst, fliegt deinen Mitspielern ins Gesicht.</p>
+      <div class="tuer">
+        <button class="etikett gross" data-tu="eroeffnen">Praxis eröffnen</button>
+        <form class="beitritt" data-tu="beitritt">
+          <label for="code">Code</label>
+          <input id="code" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="····" aria-describedby="codefehler">
+          <button class="etikett">Dazukommen</button>
+        </form>
+        <button class="etikett dunkel" data-tu="ueben">Allein pfuschen</button>
+      </div>
+      <p class="fehler" id="codefehler" role="alert"></p>
+    </div>
+  </section>
+  <section class="kur" aria-label="So wird gespielt">
+    <div class="fest"></div>
+  </section>
+  <section class="schluss">
+    <h2>Der Nächste, bitte.</h2>
+    <p>Ein bis acht Leute, jeder am eigenen Handy oder Laptop. Kein Konto, keine App, keine Haftung.</p>
+    <div class="tuer"><button class="etikett gross" data-tu="eroeffnen">Praxis eröffnen</button><button class="etikett dunkel" data-tu="ueben">Allein pfuschen</button></div>
+    <p class="klein">Hier werden keine Fotos hochgeladen und keine echten Menschen behandelt. Alle Köpfe sind gerechnet. <a href="https://github.com/AICONSULTAI/faltenwurf">Quelltext</a></p>
+  </section>
+</main>
+
+<div id="spiel" hidden></div>
+<div id="ansager" class="nurleser" aria-live="polite"></div>
+<noscript><p class="kein">Faltenwurf braucht JavaScript und WebGL.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

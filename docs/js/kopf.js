@@ -4,6 +4,7 @@ import * as T from './extern/three.module.min.js';
 import { KUNDEN } from './konfig.js';
 import { formVon, abstand, netz, backe, falle, vonVorn, normale, verform, kieferGewicht, klemme, misch, weich } from './form.js';
 import * as SH from './shader.js';
+import { dingMaterial, perueckeGeo, kramGeo, HAARFARBEN, merkeHaar } from './dinge.js';
 
 export const N_PICKEL = 22, N_WARZE_AB = 17, N_HAAR = 9, N_FALTE = 8, N_FREI = 10, G_HAAR = N_PICKEL, G_BRAUE = N_PICKEL + N_HAAR, G_FEST = 47;
 export const farbeLin = hex => new T.Color(hex);
@@ -43,11 +44,20 @@ function strang(S, p, n, zug, laenge, dick, gruppe, ton, locker) {
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setIndex(I); S.teil(g, new T.Matrix4(), p, n, gruppe, (_, i) => pos[i], ton, locker);
 }
 
-const formen = new Map();
+const formen = new Map(), gebacken = new Map(), wartet = new Map(); let ofen = null, brief = 0;
+/* Rechnen im Hintergrund, damit das Bild nicht stockt. Ohne Worker rechnet bauForm einfach selbst. */
+function rechne(auftrag) {
+  if (ofen === false) return Promise.resolve(null); if (!ofen) { const aus = () => { ofen = false; for (const f of wartet.values()) f(null); wartet.clear(); }; try { ofen = new Worker(new URL('./ofen.js', import.meta.url), { type: 'module' }); ofen.onmessage = e => { wartet.get(e.data.id)?.(e.data.d); wartet.delete(e.data.id); }; ofen.onerror = ofen.onmessageerror = aus; } catch { ofen = false; return Promise.resolve(null); } }
+  return new Promise(ok => { const id = ++brief; wartet.set(id, ok); ofen.postMessage({ ...auftrag, id }); });
+}
+const laufend = new Map(), einmal = (k, f) => { if (!laufend.has(k)) laufend.set(k, f()); return laufend.get(k); };
+export const vorbacken = (nr, fein = true) => { const k = nr + (fein ? 'f' : 'g'); return formen.has(k) ? Promise.resolve() : einmal(k, () => rechne({ art: 'kopf', nr, fein }).then(d => { if (d) gebacken.set(k, d); })); };
+export const vorkaemmen = (typ, nr) => einmal('h' + typ + '.' + nr, () => rechne({ art: 'haar', typ, nr }).then(d => { if (d) merkeHaar(typ, nr, d); }));
+export const formFuer = nr => formVon(KUNDEN[nr].form);
 /* Alles Unveränderliche eines Gastes. fein: großes Bild, sonst für die Spiegel */
 export function bauForm(nr, fein = true) {
   const k = nr + (fein ? 'f' : 'g'); if (formen.has(k)) return formen.get(k);
-  const K = KUNDEN[nr], F = formVon(K.form), d = abstand(F), m = netz(d, fein ? 0.034 : 0.055), b = backe(d, m.punkte, F), z = zufall(nr * 97 + 5);
+  const K = KUNDEN[nr], F = formVon(K.form), d = abstand(F), g0 = gebacken.get(k), m = g0 || netz(d, fein ? 0.034 : 0.055), b = g0 || backe(d, m.punkte, F), z = zufall(nr * 97 + 5); gebacken.delete(k);
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(m.punkte, 3)); geo.setAttribute('normal', new T.BufferAttribute(b.normalen, 3)); geo.setAttribute('licht', new T.BufferAttribute(b.licht, 4)); geo.setAttribute('mund', new T.BufferAttribute(b.mund, 2)); geo.setIndex(new T.BufferAttribute(m.dreiecke, 1)); geo.boundingSphere = new T.Sphere(V3(0, 0, 0), 2.4);
   const O = orte(F, d), lock = (p) => { let best = 9, l = 0; for (let i = 0; i < m.punkte.length; i += 9) { const q = Math.hypot(m.punkte[i] - p[0], m.punkte[i + 1] - p[1], m.punkte[i + 2] - p[2]); if (q < best) { best = q; l = b.licht[(i / 3) * 4 + 3]; } } return l; };
   // Pickel und Warzen
@@ -84,7 +94,7 @@ export const leer = () => ({ pickel: new Array(N_PICKEL).fill(0), haar: new Arra
 
 export class Kopf {
   constructor(nr, { fein = true, tuch = '#D9143F', karte = null } = {}) {
-    this.form = bauForm(nr, fein); const { K, F } = this.form; this.F = F; this.fein = fein; this.gruppe = new T.Group(); this.zeit = Math.random() * 50; this.bild = leer(); this.ist = leer(); this.V = { kiefer: 0, wackel: [0, 0, 0], beulen: [] };
+    this.form = bauForm(nr, fein); this.nr = nr; const { K, F } = this.form; this.F = F; this.fein = fein; this.gruppe = new T.Group(); this.zeit = Math.random() * 50; this.bild = leer(); this.ist = leer(); this.V = { kiefer: 0, wackel: [0, 0, 0], beulen: [] };
     this.bC = Array.from({ length: SH.BEULEN }, () => new T.Vector4()); this.bV = Array.from({ length: SH.BEULEN }, () => new T.Vector4()); this.gr = Array.from({ length: SH.GRUPPEN }, () => new T.Vector4(1, 0, 0, 0)); this.zug = V3();
     const leerTex = () => { const t = new T.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; }; this.farbe = karte?.farbe || leerTex(); this.material = karte?.material || leerTex();
     const v4 = n => Array.from({ length: n }, () => new T.Vector4()), v3 = n => Array.from({ length: n }, () => V3());
@@ -96,9 +106,10 @@ export class Kopf {
     this.augen = [-1, 1].map(s => { const [ax, ay, az, r] = F.auge, g = new T.Group(); g.position.set(s * ax, ay, az - 0.035); g.scale.setScalar(r); this.gruppe.add(g);
       const u = { iris: { value: farbeLin(K.iris) }, stoff: U.stoff, pupille: { value: 0.45 }, adern: { value: 0.6 }, lidschatten: { value: 0 } }, ball = new T.Mesh(new T.SphereGeometry(0.985, 32, 24), new T.ShaderMaterial({ vertexShader: SH.AUGE_V, fragmentShader: SH.AUGE_F, uniforms: u })); g.add(ball);
       const lid = () => { const lu = { lokal: { value: new T.Matrix4() }, haut: U.haut, haut2: U.haut2, stoff: U.stoff, farbe: U.farbe, material: U.material }, m = new T.Mesh(lidGeo(), new T.ShaderMaterial({ vertexShader: SH.LID_V, fragmentShader: SH.LID_F, uniforms: lu, side: T.DoubleSide })); m.scale.setScalar(1.05); g.add(m); return m; };
-      return { g, ball, u, oben: lid(), unten: lid(), auf: new Feder(0.62, 260, 20), s }; });
+      const nerv = new T.Mesh(new T.CylinderGeometry(0.16, 0.24, 1, 10, 1).rotateX(Math.PI / 2), dingMaterial()); { const n = nerv.geometry.attributes.position.count, c = farbeLin('#C22A3E'); nerv.geometry.setAttribute('ton', new T.Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => [c.r, c.g, c.b][i % 3]), 3)); nerv.geometry.setAttribute('stoffart', new T.Float32BufferAttribute(Array.from({ length: n * 2 }, (_, i) => (i % 2 ? 0 : 0.85)), 2)); } nerv.visible = false; g.add(nerv);
+      return { g, ball, nerv, u, oben: lid(), unten: lid(), auf: new Feder(0.62, 260, 20), s }; });
     this.umhang = new T.Mesh(umhang(), stoffMaterial(tuch)); this.umhang.position.y = F.hals - 0.4 + (F.kinn[1] < -1 ? -0.12 : 0); this.gruppe.add(this.umhang);
-    this.f = { kiefer: new Feder(0, 220, 15), mundL: new Feder(0), mundR: new Feder(0), brL: new Feder(0), brR: new Feder(0), wx: new Feder(0, 130, 6), wy: new Feder(0, 130, 6), wz: new Feder(0, 130, 6), dx: new Feder(0, 60, 11), dy: new Feder(0, 60, 11), dz: new Feder(0, 60, 11), pr: new Feder(0, 300, 18), stoss: new Feder(0, 150, 9) };
+    this.f = { kiefer: new Feder(0, 220, 15), mundL: new Feder(0), mundR: new Feder(0), brL: new Feder(0), brR: new Feder(0), wx: new Feder(0, 130, 6), wy: new Feder(0, 130, 6), wz: new Feder(0, 130, 6), dx: new Feder(0, 60, 11), dy: new Feder(0, 60, 11), dz: new Feder(0, 60, 11), pr: new Feder(0, 300, 18), stoss: new Feder(0, 150, 9), glubsch: new Feder(0, 90, 7) };
     this.miene = { kiefer: 0.0, mund: -0.35, braue: 0, auf: 0.62, schreck: 0 }; this.blick = V3(0, 0, 6); this.blickIst = V3(0, 0, 6); this.zwinkern = 2; this.schau = { x: 0, y: 0 }; this.greif = null; this.rotListe = []; this.redet = 0; this.anhang = {};
   }
   get welt() { return this.gruppe; }
@@ -108,6 +119,8 @@ export class Kopf {
   roete(p, st = 0.8) { this.rotListe.unshift([...p, st]); this.rotListe.length = Math.min(this.rotListe.length, SH.ROT); }
   /* Stoß: Fleisch schwappt */
   schubs(x, y, z) { this.f.wx.g += x; this.f.wy.g += y; this.f.wz.g += z; }
+  /* Fester Schlag: Die Augen kommen kurz raus und schauen, was los ist */
+  glubsche(st = 1) { this.f.glubsch.g += 13 * st; }
   rede(sek) { this.redet = Math.max(this.redet, sek); }
 
   _beulen() {
@@ -140,15 +153,16 @@ export class Kopf {
     // Augen
     this.zwinkern -= dt; const zw = this.zwinkern < 0.14 ? 1 : 0; if (this.zwinkern < 0) this.zwinkern = 1.6 + Math.random() * 3.6; this.blickIst.lerp(this.blick, 1 - Math.exp(-dt * 16)); const v = V3();
     this.augen.forEach((A, i) => { v.copy(this.blickIst); this.gruppe.updateMatrixWorld(); A.g.worldToLocal(v); A.ball.rotation.set(klemme(-Math.atan2(v.y, Math.max(0.6, v.z)), -0.5, 0.5), klemme(Math.atan2(v.x, Math.max(0.6, v.z)), -0.62, 0.62), 0); A.u.pupille.value = misch(A.u.pupille.value, S > 0.3 ? 0.24 : 0.46, 0.2); A.u.adern.value = 0.15 + 0.6 * klemme(g.fett[3 + i] + g.dreck * 0.5);
+      const gl = Math.max(0, f.glubsch.v) * (i ? 1 : 0.55); A.ball.position.set(0, -gl * gl * 0.35, gl * 1.9); A.ball.scale.setScalar(1 + Math.min(0.12, gl * 0.1)); A.nerv.visible = gl > 0.28; if (A.nerv.visible) { A.nerv.scale.z = gl * 1.9; A.nerv.position.set(0, -gl * gl * 0.17, gl * 0.95); }
       const ta = g.taub[i]; A.auf.z = zw ? -0.1 : (m.auf + S * 0.5) * (1 - ta * 0.75) - ta * 0.1; const o = A.auf.takt(dt); A.oben.rotation.set(misch(0.42, -1.0, klemme(o, -0.1, 1.15)), 0, A.s * -0.10 * (1 - S) - A.s * 0.22 * ta); A.unten.rotation.set(Math.PI + misch(-0.38, 0.62, klemme(o * 1.1, 0, 1.1)) + 0.12 * klemme(m.mund) * (S ? 0 : -1), 0, 0); for (const l of [A.oben, A.unten]) { l.updateMatrix(); l.material.uniforms.lokal.value.multiplyMatrices(A.g.matrix, l.matrix); } });
     this.gruppe.updateMatrixWorld(); U.dreh.value.setFromMatrix4(this.gruppe.matrixWorld); this._stand = null;
   }
 
   /* ---------- Zeigen und Greifen ---------- */
-  _verformt() { if (this._stand) return this._stand; const { punkte: P, normalen: N, licht: A } = this.form, o = this._puffer ||= new Float32Array(P.length), p = [0, 0, 0], n = [0, 0, 0]; for (let i = 0; i < P.length; i += 3) { p[0] = P[i]; p[1] = P[i + 1]; p[2] = P[i + 2]; n[0] = N[i]; n[1] = N[i + 1]; n[2] = N[i + 2]; const q = verform(this.F, this.V, p, n, A[(i / 3) * 4 + 3]); o[i] = q[0]; o[i + 1] = q[1]; o[i + 2] = q[2]; } return (this._stand = o); }
+  _verformt() { if (this._stand) return this._stand; const { punkte: P, normalen: N, licht: A } = this.griffnetz ||= bauForm(this.nr, false), o = this._puffer ||= new Float32Array(P.length), p = [0, 0, 0], n = [0, 0, 0]; for (let i = 0; i < P.length; i += 3) { p[0] = P[i]; p[1] = P[i + 1]; p[2] = P[i + 2]; n[0] = N[i]; n[1] = N[i + 1]; n[2] = N[i + 2]; const q = verform(this.F, this.V, p, n, A[(i / 3) * 4 + 3]); o[i] = q[0]; o[i + 1] = q[1]; o[i + 2] = q[2]; } return (this._stand = o); }
   /* Strahl trifft Haut: { p: Ort auf dem unverformten Kopf, n, q: Ort jetzt, t } */
   triff(strahl) {
-    const inv = this.gruppe.matrixWorld.clone().invert(), o = strahl.origin.clone().applyMatrix4(inv), r = strahl.direction.clone().transformDirection(inv), Q = this._verformt(), I = this.form.dreiecke, P = this.form.punkte, N = this.form.normalen; let best = 1e9, bi = -1, bu = 0, bv = 0;
+    const inv = this.gruppe.matrixWorld.clone().invert(), o = strahl.origin.clone().applyMatrix4(inv), r = strahl.direction.clone().transformDirection(inv), Q = this._verformt(), I = this.griffnetz.dreiecke, P = this.griffnetz.punkte, N = this.griffnetz.normalen; let best = 1e9, bi = -1, bu = 0, bv = 0;
     for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ex = Q[b] - Q[a], ey = Q[b + 1] - Q[a + 1], ez = Q[b + 2] - Q[a + 2], fx = Q[c] - Q[a], fy = Q[c + 1] - Q[a + 1], fz = Q[c + 2] - Q[a + 2], hx = r.y * fz - r.z * fy, hy = r.z * fx - r.x * fz, hz = r.x * fy - r.y * fx, det = ex * hx + ey * hy + ez * hz; if (det < 1e-9) continue;
       const sx = o.x - Q[a], sy = o.y - Q[a + 1], sz = o.z - Q[a + 2], u = (sx * hx + sy * hy + sz * hz) / det; if (u < 0 || u > 1) continue; const qx = sy * ez - sz * ey, qy = sz * ex - sx * ez, qz = sx * ey - sy * ex, v = (r.x * qx + r.y * qy + r.z * qz) / det; if (v < 0 || u + v > 1) continue; const t = (fx * qx + fy * qy + fz * qz) / det; if (t > 0 && t < best) { best = t; bi = i; bu = u; bv = v; } }
     if (bi < 0) return null; const a = I[bi] * 3, b = I[bi + 1] * 3, c = I[bi + 2] * 3, w = 1 - bu - bv, m = X => [0, 1, 2].map(k => X[a + k] * w + X[b + k] * bu + X[c + k] * bv); return { p: m(P), n: m(N), q: m(Q), t: best };
@@ -156,6 +170,11 @@ export class Kopf {
   /* Wo liegt ein Punkt des unverformten Kopfes gerade in der Welt? */
   weltpunkt(p, n = [0, 0, 1], ab = 0) { const q = verform(this.F, this.V, p, n, 0.4); return V3(q[0] + n[0] * ab, q[1] + n[1] * ab, q[2] + n[2] * ab).applyMatrix4(this.gruppe.matrixWorld); }
   weltrichtung(n) { return V3(...n).transformDirection(this.gruppe.matrixWorld); }
+  /* Perücke, Haarfarbe und Kram aufsetzen: { h, hf, k: [] } */
+  putze({ h = 0, hf = 0, k = [] } = {}) {
+    const s = h + '|' + hf + '|' + k.join(); if (this.putzStand === s) return; this.putzStand = s; for (const o of this.putz || []) { o.removeFromParent(); o.material.dispose(); } this.putz = []; const an = (g, ziel = this.gruppe, f) => { const o = new T.Mesh(g, dingMaterial(f)); o.material.uniforms.stoff = this.U.stoff; o.frustumCulled = false; ziel.add(o); this.putz.push(o); return o; };
+    if (h) an(perueckeGeo(h, this.nr, this.F), this.gruppe, HAARFARBEN[hf % HAARFARBEN.length]); for (const i of k) if (i === 6) this.augen.forEach(A => { an(kramGeo(6, 0, this.F), A.oben).scale.x = A.s; }); else an(kramGeo(i, this.nr, this.F));
+  }
   weg() { this.gruppe.removeFromParent(); this.gruppe.traverse(o => o.material?.dispose?.()); }
 }
 export { kieferGewicht, normale, weich };
