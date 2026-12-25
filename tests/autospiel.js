@@ -1,0 +1,24 @@
+/* Wird in der Seite ausgeführt: bedient die Werkzeuge so, wie es Finger täten (über _runter/_hin/_hoch), und berichtet */
+(() => {
+  const S = FW.spiel, warte = ms => new Promise(r => setTimeout(r, ms)), bis = async (f, ms = 9000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await warte(12); } return false; };
+  const pix = p => S.b.pixel(S.kopf.weltpunkt(p.p, p.n)); const los = {}; const merk = [], alt = S._melde.bind(S); S._melde = e => { if (e.typ !== 'an' && e.typ !== 'schrubb') merk.push(e.typ + ':' + (e.art ?? '')); alt(e); };
+  los.werk = async (w, nr = 0) => {
+    S._waehle(w); await warte(60); const H = S.hand, z = H.ziele()[nr]; if (!z) return 'kein Ziel'; const q = pix(z), n0 = merk.length; if (w === 6 && !(S.g.trocken >= 1)) { S._runter(q.x, q.y - 120, 'touch'); const W = S.b.rz.s; for (let r = 0; r < 9; r++) for (let i = 0; i <= 8; i++) { S._hin(S.b.rz.x + (i / 8 - 0.5) * W * 1.35 * (r % 2 ? 1 : -1), S.b.rz.y - W * 0.75 + r * W * 0.2); await warte(45); if (S.g.maske > 0.8) break; } S._hoch(); await bis(() => S.g.trocken >= 1, 15000); S._runter(S.b.rz.x, S.b.rz.y, 'touch'); await warte(80); for (let i = 1; i < 9; i++) { S._hin(S.b.rz.x + i * 40, S.b.rz.y - i * 20); await warte(50); } S._hoch(); return merk.slice(n0); }
+    if (w === 5) { const k = S.g.knick; const i = Math.abs(k[0]) > 0.15 ? 0 : -1; if (i === 0) q.x += Math.sign(k[0]) * 0.12 * S.b.rz.s; } S._runter(q.x, q.y, 'touch'); if (!H.akt) { S._hoch(); return 'nicht getroffen'; }
+    if (w === 7) { for (let i = 0; i < 160 && H.akt; i++) { S._hin(q.x + Math.sin(i) * 50, q.y); await warte(25); } S._hoch(); return merk.slice(n0); }
+    if (w === 1) { await bis(() => H.ring?.los, 6000); for (let i = 1; i < 6 && H.akt; i++) { S._hin(q.x + i * 60, q.y - i * 30); await warte(20); } await warte(100); S._hoch(); return merk.slice(n0); }
+    await bis(() => !H.akt || (H.ring && (H.ring.von >= 1 ? false : H.ring.u >= H.ring.von + 0.04)), 9000); S._hoch(); await warte(80); return merk.slice(n0);
+  };
+  los.alle = async () => { const r = {}; for (const w of [6, 0, 1, 2, 3, 4, 5, 7]) r[w] = await los.werk(w); r.wert = S.g.wert(); return r; }; globalThis.AUTO = los; globalThis.MERK = merk;
+})();
+/* Die OP von Anfang bis Naht. halt: nach diesem Schritt stehen bleiben (schnitt, auf, falsch) */
+AUTO.op = async (halt = '') => {
+  const S = FW.spiel, O = S.op, K = S.kopf, warte = ms => new Promise(r => setTimeout(r, ms)), bis = async (f, ms = 14000) => { const t = Date.now(); while (Date.now() - t < ms) { if (f()) return true; await warte(15); } return false; }, A = await import(new URL('./js/anatomie.js', location.href)), pix = (p, n) => S.b.pixel(K.weltpunkt(p, n)), log = [];
+  if (O.schritt === 'schnitt') { let q = pix(O.linie[0].p, O.linie[0].n); S._runter(q.x, q.y, 'touch'); await bis(() => { if (O.schritt !== 'schnitt') return true; const l = O.linie[Math.min(O.weg, O.linie.length - 1)]; q = pix(l.p, l.n); S._hin(q.x, q.y); return false; }); S._hoch(); log.push('Schnitt ' + O.schnitt); if (halt === 'schnitt') return log; }
+  await bis(() => O.schritt === 'arbeit'); await warte(600); log.push('offen'); if (halt === 'auf') return log;
+  const suche = id => { const r = S.mitteR; let sx = 0, sy = 0, n = 0, l = []; for (let y = r.y; y < r.y + r.h; y += 13) for (let x = r.x + 20; x < r.x + r.w; x += 13) { S._hin(x, y); S.strahl = S.b.strahl(x, y); const t = O._treff(); if (t?.id === id) { sx += x; sy += y; n++; l.push([x, y]); } } if (!n) return null; sx /= n; sy /= n; l.sort((a, b) => Math.hypot(a[0] - sx, a[1] - sy) - Math.hypot(b[0] - sx, b[1] - sy)); return { x: l[0][0], y: l[0][1], n }; }, tippe = async q => { S._runter(q.x, q.y, 'touch'); await warte(60); S._hoch(); await warte(80); };
+  if (halt === 'falsch') { const f = suche(O.art === 1 ? 'a_facialis' : 'stirnhirn'); if (!f) return [...log, 'nichts Falsches gefunden']; O.liste.sort((a, b) => (a.id === 'a_facialis') - (b.id === 'a_facialis')); await tippe(f); return [...log, 'blutet ' + !!O.blutet, 'Fehler ' + O.fehl]; }
+  if (O.blutet) { const q = pix(O.blutet.p, O.blutet.n); S._runter(q.x, q.y, 'touch'); await bis(() => !O.blutet, 6000); S._hoch(); log.push('gestillt ' + !O.blutet); }
+  while (O.schritt === 'arbeit' && log.length < 14) { const id = O.auftrag.id; let q = suche(id); if (!q) { log.push('FEHLT ' + id); break; } const i = O.i; await tippe(q); await warte(420); await bis(() => Math.abs(K.f.wx.g || 0) + Math.abs(K.f.wy.g || 0) < 0.05, 700); log.push(`${id} ${O.i > i ? 'ok' : 'daneben'} (${q.n})`); if (O.i === i) break; }
+  await warte(300); if (O.schritt === 'arbeit') return log; await bis(() => O.schritt === 'naht'); for (let k = 0; k < 9; k++) { await warte(60); const n = O.nahtort[O.stiche]; if (n) await tippe(pix(n.p, n.n)); } log.push('Stiche ' + O.stiche, 'Punkte ' + O.punkte, O.schritt); return log;
+};

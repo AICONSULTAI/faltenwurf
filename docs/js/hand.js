@@ -21,7 +21,7 @@ export class Hand {
   abbruch() { const a = this.akt; this.akt = null; this.unten = false; this.ring = null; this.kopf.greif = null; if (a?.falle) a.falle(); }
   /* Punkt unter dem Zeiger auf der Ebene durch q (Kamera schaut entlang −z) */
   _ebene(q) { const s = this.strahl, t = (q.z - s.origin.z) / s.direction.z; return V3(s.origin.x + s.direction.x * t, s.origin.y + s.direction.y * t, q.z); }
-  _naechste(liste, wahl, weit) { let b = null, bd = 1e9; liste.forEach((o, i) => { if (!wahl(i)) return; const p = o.p || o, d = ab(p, this.treff.p) / (weit ?? p[3]); if (d < 1 && d < bd) { bd = d; b = i; } }); return b; }
+  _naechste(liste, wahl, weit) { let b = null, bd = 1e9; liste.forEach((o, i) => { if (!wahl(i)) return; const p = o.p || o, d = ab(p, this.treff.p) / (weit ?? p[3]); if (d < 1 && d < bd) { bd = d; b = i; } }); if (b == null && this.strahl) liste.forEach((o, i) => { if (!wahl(i)) return; const p = o.p || o, d = this.strahl.distanceToPoint(this.kopf.weltpunkt(p.slice(0, 3))) / ((weit ?? p[3]) * 0.75); if (d < 1 && d < bd) { bd = d; b = i; } }); return b; }
   /* Welche Stellen warten auf dieses Werkzeug? Für Zielringe und für die Tastatur */
   ziele(w = this.w) {
     const g = this.g, l = [], n = (p, nn, r) => l.push({ p: p.slice(0, 3), n: nn || [p[0] * 0.6, 0, 1], r }); switch (w) {

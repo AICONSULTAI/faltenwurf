@@ -1,7 +1,7 @@
 /* Alles, was man am Spiel drehen kann: Kunden, Werkzeuge, Farben, Zeiten, Sprüche */
 export const PROTO = 1, MAX_SPIELER = 8;
-export const ZEITEN = { ansage: 5.5, behandlung: 80, feierabend: 10, schminke: 40, enthuellung: 3.4, urteil: 22, ergebnis: 9 };
-export const CFG = { runden: 3, gegner: 3, staerke: 1, kunde: -1 };
+export const ZEITEN = { ansage: 5.5, behandlung: 80, feierabend: 10, op: 62, opSchluss: 15, schminke: 40, enthuellung: 3.4, urteil: 22, ergebnis: 9 };
+export const CFG = { runden: 3, gegner: 3, staerke: 1, kunde: -1, op: 1 };
 
 /* Jeder Mensch und jeder Computer hat seinen Satin */
 export const FARBEN = [
@@ -40,7 +40,7 @@ export const ZEUG = [
   { id: 'buerste', name: 'Bürste', gegen: 'Zahnbelag', tu: 'Schrubben, bis es weiß ist.', lehre: ['Schrubben', 'Mund auf, hin und her, bis man die Zähne wieder zählen kann. Fehlende gehen aufs Haus.'] },
 ];
 export const WERKZEUG_FUER = { pickel: 0, warze: 0, haar: 1, falte: 2, fett: 3, mangel: 4, knick: 5, dreck: 6, zahn: 7 };
-export const KI_NAMEN = ['Dr. Glatt', 'Schwester Rosi', 'Prof. Straff', 'Salon Uschi', 'Der Praktikant', 'Frau Doktor Zupf', 'Meister Lack', 'Onkel Botox'];
+export const KI_NAMEN = ['Dr. Glatt', 'Rosi', 'Dr. Straff', 'Uschi', 'Prakti', 'Dr. Zupf', 'Onkel Bo', 'Prof. Öl'];
 
 /* Praxisdurchsagen, während gearbeitet wird */
 export const DURCHSAGEN = [
@@ -50,5 +50,13 @@ export const DURCHSAGEN = [
 /* Was unter dem Einwilligungsbogen steht */
 export const NEBENWIRKUNGEN = ['Überraschter Blick bis 2031', 'Kann beim Niesen verrutschen', 'Gesichtserkennung ruft die Polizei', 'Leichtes Pfeifen bei Ostwind', 'Der Hund bellt wieder', 'Trauer nur noch schriftlich möglich', 'Selbstwertgefühl in Einzelfällen', 'Ähnlichkeit mit dem Chirurgen', 'Nase zeigt nach Norden', 'Lachen auf eigene Gefahr'];
 /* Rechnungsposten: aus den echten Eingriffen, dazu Gebühren, die keiner versteht */
-export const PREISE = { pickel: ['Entlüftung, je Stück', 49], warze: ['Warze, mit Abschiedsgespräch', 95], haar: ['Rodung, je Büschel', 120], falte: ['Lebenserfahrung entfernt', 480], fett: ['Fettumzug', 890], mangel: ['Volumen, frisch abgesaugt', 760], knick: ['Physiotherapie mit Hammer', 340], zahn: ['Zahnstein, Fundstücke nicht inbegriffen', 160], dreck: ['Facial „Tote Haut, neues Ich“', 290], platzt: ['Reinigung der Linse', 75], taub: ['Halbseitige Gelassenheit', 410], beule: ['Kreative Zusatzbeule', 220], schlag: ['Schlag ohne medizinischen Grund', 65] };
+export const PREISE = { pickel: ['Entlüftung, je Stück', 49], warze: ['Warze, mit Abschiedsgespräch', 95], haar: ['Rodung, je Büschel', 120], falte: ['Lebenserfahrung entfernt', 480], fett: ['Fettumzug', 890], mangel: ['Volumen, frisch abgesaugt', 760], knick: ['Physiotherapie mit Hammer', 340], zahn: ['Zahnstein, Fundstücke nicht inbegriffen', 160], dreck: ['Facial „Tote Haut, neues Ich“', 290], platzt: ['Reinigung der Linse', 75], taub: ['Halbseitige Gelassenheit', 410], beule: ['Kreative Zusatzbeule', 220], schlag: ['Schlag ohne medizinischen Grund', 65], op_gut: ['Muskel versetzt, sogar den richtigen', 1250], op_hirn: ['Gedanken umgeräumt', 2400], op_falsch: ['Anatomiekurs am lebenden Objekt', 640], blutung: ['Blutung gestillt, selbst verursacht', 380], stich: ['Stickerei, je Stich', 45], offen: ['Patient offen übergeben', 1] };
 export const GEBUEHREN = [['Vorher-Foto, unvorteilhaft beleuchtet', 89], ['Nachher-Foto, gleiche Person, besseres Licht', 340], ['Schweigen des Praktikanten', 200], ['Wartezimmerzeitschrift von 1998', 12], ['Mitleidiger Blick der Empfangsdame', 35], ['Zuschlag „Sie haben ja gute Knochen“', 150], ['Umsatzsteuer auf Hoffnung', 119], ['Rat, den Sie nicht wollten', 60], ['Organspende-Kulanz', -40], ['Beruhigungswasser, still', 18], ['Entsorgung des alten Ichs', 77], ['Narkose light', 99]];
+
+/* Was der Kunde dazu sagt */
+export const SPRUECHE = {
+  perfekt: ['Den hatte ich seit der Konfirmation.', 'Ich spüre nichts. Herrlich.', 'Darf ich den behalten?', 'Riecht nach früher.', 'Der hatte schon einen Namen.', 'Jetzt fühle ich mich leer.'], haar: ['Das war mein Winterfell.', 'Da hing ich dran.', 'Da wohnte jemand drin.'], falte: ['Das war meine Jugend.', 'Ich kann nicht mehr staunen.', 'Die hatte ich von meiner Frau.'], fett: ['War da ein Kiefer drin?', 'Mein Nacken fühlt sich allein.', 'Das war Weihnachten 2019.'], mangel: ['Meine Lippe war vorher ein Bauch?', 'Ich höre mich selbst küssen.', 'Prall. Wie im Sarg.'], knick: ['Ich rieche jetzt geradeaus.', 'Knack ist gut, oder?', 'Es zeigt wieder nach vorn!'], zahn: ['Da ist ja noch einer!', 'Minze. Widerlich.', 'Den Belag hatte ich gegen Zugluft.'],
+  frueh: ['Noch nicht!', 'Er war noch nicht so weit.', 'Au. Und umsonst.'], spaet: ['Da kam zu viel mit.', 'Das hing noch an was.', 'Ups ist kein Fachwort.'], platzt: ['Jetzt haben Sie es auch.', 'Mund zu beim Arbeiten.', 'Mahlzeit.'], langsam: ['Schneller! Ich lebe ja noch!', 'Einzeln tut es mehr weh.'], schlag: ['Ich sehe meine Oma. Sie winkt.', 'War das die Narkose?', 'Machen Sie das beruflich?', 'Links wackelt jetzt was.'], taub: ['Mmmpf.', 'Ik fpüre michts.', 'Lächle ich gerade?'], zurueck: ['Nicht zögern!', 'Das zwiebelt.'],
+  getroffen: ['Wo kommt das denn her?', 'Das gehört mir nicht.', 'Ist das ansteckend?', 'Das ist von jemand anderem!'], beule: ['Modern.', 'Ist da jemand drin?', 'Kann das so bleiben?'], delle: ['Da passt jetzt ein Ei rein.', 'Brauchte ich das nicht?'], geplatzt: ['Das war das teure.', 'Es läuft mir ins Ohr.'], maske: ['Das war mein Gesicht!', 'Zieht es hier, oder bin ich offen?'], trocken: ['Ich kann nicht mehr blinzeln.'], schoen: ['Bin das ich?', 'Meine Mutter wird mich nicht erkennen. Gut.', 'So will ich beerdigt werden.'],
+};
+export const RANG = ['bekommt die Chefarztstelle', 'darf weiter spritzen', 'nur noch unter Aufsicht', 'wechselt in die Tierkosmetik', 'schreibt jetzt Ratgeber', 'hat ein Attest', 'Zulassung in der Post verloren', 'war nie hier'];

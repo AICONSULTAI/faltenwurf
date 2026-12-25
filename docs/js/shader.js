@@ -33,18 +33,31 @@ vec3 verform(vec3 p, vec3 n, float locker){
   return q+wackel*locker;
 }`;
 
+
+/* ---------------- Operation ---------------- */
+/* op.x: 0 zu, 1 halbes Gesicht, 2 Schädel; op.y: offen 0–1; op.z: wie weit der Schnitt ist; op.w: 1 = nur der Schädeldeckel.
+   opG: Gesicht unten, oben, größter Öffnungswinkel; Höhe der Sägelinie */
+export const OPSCHNITT = /* glsl */`
+uniform vec4 op, opG;
+float opRand(vec3 p){ return .02+.018*sin(p.y*9.)+1.5*(1.-smoothstep(0.,.14,p.y-opG.x))+1.5*smoothstep(opG.y-.16,opG.y,p.y); }
+float opR(vec3 p){ return op.x<1.5?(atan(p.x,max(p.z,-.2))-opRand(p))*.72:p.y-opG.w-.012*sin(p.x*14.); }
+float opS(vec3 p){ float r=opR(p); if(op.x<1.5){ float a=atan(p.x,max(p.z,-.2)); return op.y<.01?-1.:min(r,(op.y*opG.z-a)*.72); } return op.y<.01?-1.:r; }
+`;
+
 /* ---------------- Haut ---------------- */
-export const HAUT_V = GEMEIN + VERFORM + /* glsl */`
+export const HAUT_V = GEMEIN + VERFORM + OPSCHNITT + /* glsl */`
+uniform float tief; varying vec3 vNb;
+vec3 vf(vec3 p, vec3 n, float l){ vec3 q=verform(p,n,l)-n*tief; if(op.x>.5&&op.x<1.5&&op.y>.01&&tief<.01){ float s=(atan(p.x,max(p.z,-.2))-op.y*opG.z)*.72, r=opR(p); q+=n*op.y*(.13*exp(-s*s/.007)*smoothstep(.0,.1,op.y*opG.z*.72+r)*step(opG.x,p.y)*step(p.y,opG.y)+.02*exp(-r*r/.0015)); } return q; }
 attribute vec4 licht; attribute vec2 mund;
 varying vec3 vB, vN, vW; varying vec4 vL; varying vec2 vM;
 void main(){
   vec3 p=position,n=normal,t=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0))),b=cross(n,t); float e=.012;
-  vec3 q=verform(p,n,licht.w), qt=verform(p+t*e,n,licht.w), qb=verform(p+b*e,n,licht.w);
+  vec3 q=vf(p,n,licht.w), qt=vf(p+t*e,n,licht.w), qb=vf(p+b*e,n,licht.w);
   vec3 m=normalize(cross(qt-q,qb-q)); if(dot(m,n)<-.2) m=n;
-  vB=p; vL=licht; vM=mund; vN=normalize(mat3(modelMatrix)*m); vec4 w=modelMatrix*vec4(q,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
+  vNb=n; vB=p; vL=licht; vM=mund; vN=normalize(mat3(modelMatrix)*m); vec4 w=modelMatrix*vec4(q,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;
 }`;
 
-export const HAUT_F = GEMEIN + /* glsl */`
+export const HAUT_F = GEMEIN + OPSCHNITT + /* glsl */`
 #define NF ${FALTEN}
 #define NR ${ROT}
 varying vec3 vB, vN, vW; varying vec4 vL; varying vec2 vM;
@@ -58,9 +71,11 @@ float falten(vec3 p){
     h-=fC[i].w*smoothstep(1.,.45,abs(u))*smoothstep(1.25,.8,abs(v))*(1.-smoothstep(0.,.42,s)); }
   return h;
 }
+float n0(vec3 p){ return rausch(p*21.); }
 void main(){
-  vec2 uv=karte(vB); vec4 F=texture2D(farbe,uv); vec4 M=texture2D(material,uv); vec3 N=normalize(vN), V=normalize(cameraPosition-vW); if(dot(N,V)<0.) N=normalize(N+V*(.02-dot(N,V)));
+  vec2 uv=karte(vB); vec4 F=texture2D(farbe,uv); vec4 M=texture2D(material,uv); vec3 N=normalize(vN), V=normalize(cameraPosition-vW); if(op.w>.5&&!gl_FrontFacing) N=-N; if(dot(N,V)<0.) N=normalize(N+V*(.02-dot(N,V)));
   float mk=smoothstep(.35,.6,M.b); if(nurMaske>.5&&mk<.5) discard;
+  float os=-1., oc=0.; if(op.x>.5){ os=opS(vB); if(op.w>.5) os=-os; if(os>0.) discard; float r=abs(opR(vB)), t=op.x<1.5?(opG.y-vB.y)/(opG.y-opG.x):(atan(vB.x,vB.z)+1.62)/3.24; if(op.x<1.5) r=abs(atan(vB.x,max(vB.z,-.2))-.02-.018*sin(vB.y*9.))*.72; if(vB.z>-.1||op.x>1.5) oc=step(t,op.z)*step(0.,t)*step(.001,op.z)*(smoothstep(.011,.006,r)+.45*smoothstep(.05,.01,r+.035*(n0(vB)-.4))); }
   float n1=wolke(vB*2.6+5.), n2=rausch(vB*46.), poren=rausch(vB*88.);
   float fh=falten(vB)*(1.-mk); vec3 fg=vec3(0.); if(mk<.99){ const float e=.0035; fg=(vec3(falten(vB+vec3(e,0.,0.)),falten(vB+vec3(0.,e,0.)),falten(vB+vec3(0.,0.,e)))*(1.-mk)-fh)/e; }
   vec3 z=h33(floor(vB*17.)); vec3 zp=(floor(vB*17.)+.25+.5*z)/17.; float mit=step(1.-dreck*.62,h31(floor(vB*17.)+9.))*smoothstep(.0155,.007,length(vB-zp))*smoothstep(.2,.5,vB.z)*step(.004,dreck);
@@ -73,6 +88,8 @@ void main(){
   float dr=0.; for(int i=0;i<NR;i++){ if(rot[i].w<=0.) continue; float a=length(vB-rot[i].xyz)/.2; dr+=rot[i].w*smoothstep(1.,.15,a+.25*(n2-.5)); } c=mix(c,vec3(.86,.09,.10),clamp(dr,0.,.75)*(1.-vM.y));
   float sch=dreck*smoothstep(.42,.75,wolke(vB*3.7+11.))*smoothstep(-.1,.5,vB.z); c=mix(c,c*vec3(.52,.47,.26),sch*.8); c=mix(c,vec3(.03,.025,.02),mit*.95);
   c*=1.+fh*.5; c=mix(c,c*vec3(1.05,.72,.70),-fh*.35); c=mix(c,lin(F.rgb/max(F.a,.004)),F.a);
+  if(op.w>.5&&!gl_FrontFacing){ c=mix(vec3(.80,.70,.55),vec3(.62,.12,.10),smoothstep(.35,.8,n1)); }
+  if(op.x>.5){ c=mix(c,vec3(.33,.01,.015),clamp(oc,0.,1.)); if(op.y>.01){ float k=-os; vec3 fe=mix(vec3(.80,.50,.13),vec3(.95,.74,.36),n2); c=mix(c,vec3(.55,.03,.03),smoothstep(.13,.02,k+.07*(n1-.4))*.72); c=mix(c,fe,smoothstep(.050,.040,k)); c=mix(c,vec3(.36,.012,.02),smoothstep(.013,.008,k)); } }
   float rau=mix(.46,.36,vM.x)-dreck*.13*smoothstep(.3,.6,n1); rau=mix(rau,.2,M.r*F.a); float glanz=1.+dreck*1.1;
   if(mk>.01){ vec3 mc=mix(maske,maske*1.12+.06,trocken); mc*=.9+.2*n1; c=mix(c,mc,mk); rau=mix(rau,mix(.22,.7,trocken),mk); }
 
@@ -86,6 +103,30 @@ void main(){
   if(M.g>.02){ vec3 g=h33(floor(vB*95.)); float fl=pow(max(0.,dot(normalize(g-.5),normalize(B+V*.4))),14.); o+=M.g*(fl*7.+.12)*mix(lin(F.rgb/max(F.a,.004)),vec3(1.),.5); }
   gl_FragColor=vec4(aus(o),deckkraft);
 }`;
+
+/* Unter der Haut: dasselbe Netz, ein Stück nach innen. Muskeln mit Faserrichtung, Drüse, Fett, Knochen.
+   mA: Ursprung + Breite, mB: Ansatz + Breite, mC: Art (0 Zug, 1 Ring), durchtrennt 0–1, leuchtet 0–1, Drüse */
+export const MUSKELN = 16;
+export const FLEISCH_F = GEMEIN + OPSCHNITT + /* glsl */`
+#define NM ${MUSKELN}
+varying vec3 vB, vN, vW, vNb; varying vec4 vL; varying vec2 vM; uniform vec4 mA[NM]; uniform vec4 mB[NM]; uniform vec4 mC[NM]; uniform vec3 stoff; uniform mat3 dreh; uniform float zeit;
+void main(){
+  float s=opS(vB); if(s<(op.x>1.5?-.05:-.3)||(op.x>1.5&&s>.045)) discard; vec3 V=normalize(cameraPosition-vW), p=vB, nb=normalize(vNb), kipp=vec3(0.); float n1=wolke(p*7.), n2=rausch(p*60.), nass=1.; vec3 c;
+  if(op.x>1.5){ float r=(s+.05)/.095; c=mix(vec3(.93,.85,.68),vec3(.82,.70,.52),n1); c=mix(c,vec3(.55,.10,.08),smoothstep(.55,.75,rausch(p*44.))*smoothstep(.35,.5,r)*smoothstep(.95,.8,r)*.8); c*=mix(1.,.72,step(.97,r)); nass=.6; }
+  else { vec3 q=p*15., i0=floor(q-.5); float d1=9., d2=9.; for(int i=0;i<8;i++){ vec3 o=i0+vec3(float(i&1),float((i>>1)&1),float((i>>2)&1)); float r=length(q-o-h33(o)); if(r<d1){ d2=d1; d1=r; } else d2=min(d2,r); } float lob=smoothstep(0.,.35,d2-d1); c=mix(vec3(.70,.36,.10),vec3(.96,.75,.36),lob*(.6+.5*n1)); c=mix(c,vec3(.93,.86,.74),smoothstep(.52,.7,n1)*.55);
+    for(int i=0;i<NM;i++){ vec4 A=mA[i],B=mB[i],C=mC[i]; if(C.x<-.5) continue; float m=0., f=0., t=0., rand=0.; vec3 k=vec3(0.);
+      if(C.x<.5){ vec3 ab=B.xyz-A.xyz; t=clamp(dot(p-A.xyz,ab)/dot(ab,ab),0.,1.); vec3 u=p-A.xyz-ab*t; u-=nb*dot(u,nb); float w=mix(A.w,B.w,t)*(.82+.36*sin(t*3.14159)), d=length(u)/w; if(d>1.||dot(p-A.xyz-ab*t,p-A.xyz-ab*t)>.09) continue; vec3 quer=normalize(cross(nb,ab)); float la=dot(u,quer); f=.5+.5*sin(la*150./(.6+.8*mix(A.w,B.w,t)/.1)+3.*rausch(p*8.)); k=u/w*.75; m=smoothstep(1.,.93,d)*smoothstep(C.y*.30-.015,C.y*.30+.015,abs(t-.5)+.03*(n2-.5)+.0001); rand=smoothstep(1.,.62,d); }
+      else { if(p.z<.05) continue; vec2 u=(p.xy-A.xy)/B.xy; float r=length(u); if(r>1.||r<A.w) continue; t=(r-A.w)/(1.-A.w); f=.5+.5*sin(t*(B.x*(1.-A.w))*150.+2.*rausch(p*8.)); m=smoothstep(0.,.10,t)*smoothstep(1.,.92,t)*(1.-C.y*smoothstep(.55,.3,abs(atan(u.x,u.y)-1.6))); rand=smoothstep(0.,.3,t)*smoothstep(1.,.7,t); k=vec3(normalize(u)*(t*2.-1.)*.45,0.); t=.5; }
+      vec3 r=mix(vec3(.40,.018,.022),vec3(.80,.115,.085),f*.62+.3*n1); r=mix(r,vec3(.93,.85,.76),smoothstep(.17,.02,min(t,1.-t))*.85); if(C.w>.5){ r=mix(vec3(.78,.46,.36),vec3(.95,.72,.58),lob); f=lob; } r*=mix(.42,1.,rand); r+=vec3(.25,.9,.45)*C.z*(.35+.25*sin(zeit*7.)); c=mix(c*mix(1.,.55,smoothstep(.4,1.,m)*0.+.0),r,m); kipp=mix(kipp,k+(f-.5)*.12*cross(nb,normalize(B.xyz-A.xyz+.001)),m); } }
+  c=mix(c,vec3(.16,.01,.015),vM.y*.9); c=mix(c,vec3(.45,.02,.03),smoothstep(.06,.0,s)*.65); vec3 N=normalize(vN+dreh*kipp*.8); if(dot(N,V)<0.) N=normalize(N+V*(.02-dot(N,V))); float nl=dot(N,LICHT); vec3 d=clamp((nl+vec3(.35,.12,.1))/1.3,0.,1.); vec3 H=normalize(LICHT+V); float ra=.26, rd=pow(1.-max(0.,dot(N,V)),3.);
+  vec3 o=c*(d*2.05+.34*(.6+.4*N.y)+stoff*.16)*mix(.6,1.,vL.x)+nass*(ggx(max(0.,dot(N,H)),ra)*.10*max(0.,nl)+studio(reflect(-V,N),ra,stoff)*(.05+.35*rd)); gl_FragColor=vec4(aus(o),1.); }`;
+/* Gehirn: Windungen aus gefaltetem Rauschen, dazu die Furchen, nach denen sich Chirurgen richten */
+export const HIRN_V = GEMEIN + /* glsl */`varying vec3 vP,vN,vW; void main(){ vP=position; vN=normalize(mat3(modelMatrix)*(normal/vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz)))); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const HIRN_F = GEMEIN + /* glsl */`varying vec3 vP,vN,vW; uniform vec3 stoff; uniform float puls; uniform vec4 reiz; uniform mat3 dreh;
+float furche(vec3 p){ float x=abs(p.x), z=p.z-(.04-.12*x)-.022*sin(x*17.); return min(min(smoothstep(0.,.045,x),smoothstep(0.,.03,abs(z))),min(.45+smoothstep(0.,.05,abs(z-.17-.02*sin(x*11.))),.45+smoothstep(0.,.05,abs(z+.17-.02*sin(x*13.))))); }
+float hoch(vec3 p){ vec3 q=p*4.6; q.x=abs(q.x); vec3 w=vec3(rausch(q*1.25),rausch(q*1.25+7.),rausch(q*1.25+13.))-.5; q+=w*1.9; float a=sin(q.x*3.+1.7*sin(q.z*2.2))+sin(q.z*3.6+1.5*sin(q.x*2.7+q.y*2.)); return min(smoothstep(0.,.95,abs(a)*.62),furche(p)); }
+void main(){ vec3 V=normalize(cameraPosition-vW); const float e=.012; float h=hoch(vP); vec3 g=vec3(hoch(vP+vec3(e,0.,0.)),hoch(vP+vec3(0.,e,0.)),hoch(vP+vec3(0.,0.,e)))-h; g/=e; vec3 n=normalize(vN), gw=dreh*g*.075; vec3 N=normalize(n-(gw-dot(gw,n)*n)); float n1=wolke(vP*5.); vec3 c=mix(vec3(.30,.03,.05),mix(vec3(.80,.36,.34),vec3(.90,.52,.45),n1),h); float ad=smoothstep(.05,.0,abs(rausch(vP*6.+3.)-.5))*smoothstep(.45,.7,rausch(vP*2.3+9.)); c=mix(c,vec3(.55,.03,.08),ad*.8); c+=vec3(1.,.85,.3)*reiz.w*smoothstep(.24,.02,length(vP-reiz.xyz));
+  float nl=dot(N,LICHT); vec3 d=clamp((nl+vec3(.4,.2,.18))/1.35,0.,1.), H=normalize(LICHT+V); float r=pow(1.-max(0.,dot(N,V)),3.); vec3 o=c*(d*1.75+.3+stoff*.15)*(.92+.1*puls)+ggx(max(0.,dot(N,H)),.2)*.10*max(0.,nl)+studio(reflect(-V,N),.2,stoff)*(.05+.35*r); gl_FragColor=vec4(aus(o),1.); }`;
 
 /* Kleinteile auf der Haut (Pickel, Warzen, Haare, Zähne): hängen mit ihrer Wurzel am verformten Kopf */
 export const AUF_V = GEMEIN + VERFORM + /* glsl */`
@@ -131,15 +172,15 @@ void main(){ vec3 p=normalize(vP),N=normalize(vN),V=normalize(cameraPosition-vW)
 
 /* ---------------- Dinge: Werkzeuge, Perücken, Kram. Farbe, Glanz und Metall stecken in den Punkten ---------------- */
 export const DING_V = GEMEIN + /* glsl */`attribute vec3 ton; attribute vec2 stoffart; varying vec3 vN,vW,vC,vP; varying vec2 vS; uniform float dehnung;
-void main(){ vC=ton; vS=stoffart; vP=position; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+void main(){ vC=ton; vS=stoffart; vP=position; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position+normal*dehnung,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export const DING_F = GEMEIN + /* glsl */`varying vec3 vN,vW,vC,vP; varying vec2 vS; uniform vec3 stoff, farbton; uniform float deckkraft, mischung;
 void main(){ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),H=normalize(LICHT+V); if(dot(N,V)<0.) N=-N; float rau=1.-vS.x, me=vS.y; vec3 c=vC; if(me<0.){ c*=farbton; me=0.; }
   float nl=dot(N,LICHT); vec3 d=c*(1.-me*.85)*(clamp((nl+.25)/1.25,0.,1.)*1.9+.28*(.6+.4*N.y)+stoff*.22); float fr=pow(1.-max(0.,dot(N,V)),4.);
   vec3 s=studio(reflect(-V,N),rau*.8,stoff)*mix(vec3(.06+.5*fr),c*1.6,me)*(1.2-rau*.7)+ggx(max(0.,dot(N,H)),max(.12,rau))*max(0.,nl)*mix(vec3(.05),c*.4,me)*2.;
-  gl_FragColor=vec4(aus(d+s),deckkraft); }`;
+  gl_FragColor=vec4(aus(d+s+vec3(.25,.9,.45)*mischung),deckkraft); }`;
 
 /* ---------------- Stoff: Satin und OP-Tuch ---------------- */
-export const TUCH_V = GEMEIN + /* glsl */`varying vec3 vN,vW,vT; varying vec2 vU; attribute vec3 faden; void main(){ vU=uv; vN=normalize(mat3(modelMatrix)*normal); vT=normalize(mat3(modelMatrix)*faden); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+export const TUCH_V = GEMEIN + /* glsl */`varying vec3 vN,vW,vT; varying vec2 vU; attribute vec3 faden; uniform float vor; void main(){ vU=uv; vN=normalize(mat3(modelMatrix)*normal); vT=normalize(mat3(modelMatrix)*faden); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vec4 k=viewMatrix*w; gl_Position=projectionMatrix*k; k.z+=vor; vec4 g=projectionMatrix*k; gl_Position.z=g.z/g.w*gl_Position.w; }`;
 export const SATIN = /* glsl */`
 vec3 satin(vec3 c, vec3 N, vec3 T, vec3 V, float glanz){
   float nl=dot(N,LICHT), nv=max(.001,dot(N,V)); vec3 H=normalize(LICHT+V); float th=dot(T,H), st=sqrt(max(0.,1.-th*th)), nh=max(0.,dot(N,H));

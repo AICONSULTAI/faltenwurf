@@ -10,7 +10,7 @@ const faeden = (() => { const L = [], q = (a, b, l, s) => L.push(a, b, l, s); fo
 export class Tuch {
   constructor(farbe, glanz = 1) {
     this.P = new Float32Array(N * N * 3); this.V = new Float32Array(N * N * 3); this.nrm = new Float32Array(N * N * 3); this.fad = new Float32Array(N * N * 3); const g = this.geo = new T.BufferGeometry(), U = [], I = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { U.push(i / (N - 1), j / (N - 1)); if (i < N - 1 && j < N - 1) { const a = j * N + i; I.push(a, a + 1, a + N, a + 1, a + N + 1, a + N); } }
-    g.setAttribute('position', new T.BufferAttribute(this.P, 3)); g.setAttribute('normal', new T.BufferAttribute(this.nrm, 3)); g.setAttribute('faden', new T.BufferAttribute(this.fad, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); this.mesh = new T.Mesh(g, stoffMaterial(farbe, glanz)); this.mesh.frustumCulled = false; this.zug = 0; this.wach = false;
+    g.setAttribute('position', new T.BufferAttribute(this.P, 3)); g.setAttribute('normal', new T.BufferAttribute(this.nrm, 3)); g.setAttribute('faden', new T.BufferAttribute(this.fad, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); this.mesh = new T.Mesh(g, stoffMaterial(farbe, glanz)); this.mesh.frustumCulled = false; this.mesh.material.uniforms.vor.value = 0.17; this.zug = 0; this.wach = false;
   }
   farbe(hex) { this.mesh.material.uniforms.farbton.value.set(hex); }
   /* Über einen Kopf legen. Das fertige Fallen wird je Kopfform nur einmal gerechnet. */
