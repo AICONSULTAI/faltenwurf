@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Dingprobe</title><style>body{margin:0;background:#222}canvas{display:block}</style><script type="module">
+import * as T from '../docs/js/extern/three.module.min.js'; import { Kopf, leer, farbeLin } from '../docs/js/kopf.js'; import * as SH from '../docs/js/shader.js'; import { FARBEN } from '../docs/js/konfig.js'; import { werkzeugGeo, dingMaterial, perueckeGeo, kramGeo, HAARFARBEN } from '../docs/js/dinge.js'; import { Leinwand, kiSchminke } from '../docs/js/schminke.js'; import { Tuch } from '../docs/js/tuch.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.append(r.domElement); r.autoClear = false; r.clear(); const was = q.get('was') || 'zeug', sz = new T.Scene(), Z = [];
+const cols = 4, rows = 2, cam = new T.PerspectiveCamera(26, W / cols / (H / rows), .1, 50); cam.position.set(0, .3, was === 'zeug' ? 5 : 8.4);
+const vor = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: SH.VORHANG_V, fragmentShader: SH.VORHANG_F, depthWrite: false, uniforms: { zeit: { value: 3 }, glanz: { value: was === 'zeug' ? .2 : 1 }, bild: { value: cam.aspect }, stoss: { value: 0 }, farbton: { value: farbeLin(was === 'zeug' ? '#0E8A6E' : '#8E55D8') } } })); vor.frustumCulled = false; vor.renderOrder = -1; sz.add(vor);
+for (let i = 0; i < 8; i++) {
+  const o = new T.Group();
+  if (was === 'zeug') { const m = new T.Mesh(werkzeugGeo(['finger', 'wachs', 'botox', 'sauger', 'filler', 'hammer', 'maske', 'buerste'][i]), dingMaterial()); m.rotation.set(.35, -.5, -.6); m.position.set(-.55, -.6, 0); o.add(m); }
+  else { const t = performance.now(), nr = i % 6, L = new Leinwand(true), K = new Kopf(nr, { tuch: FARBEN[i].hex, karte: L }), s = kiSchminke(i * 77 + 3, K.F); K.umgebung(farbeLin('#8E55D8')); L.zeige(s.f); K.miene.mund = .8; const b = leer(); b.mangel = [-.6, 0, 0]; K.zeige(b, true); K.blick.set(1, .3, 6); K.zwinkern = 9; for (let j = 0; j < 60; j++) K.takt(1 / 60); o.add(K.gruppe); if (i) { const p = new T.Mesh(perueckeGeo(i, nr, K.F), dingMaterial(HAARFARBEN[i])); K.gruppe.add(p); } if (i < 6) K.gruppe.add(new T.Mesh(kramGeo(i, nr, K.F), dingMaterial()));
+    if (was === 'tuch') { const T1 = new Tuch(FARBEN[i].hex); T1.lege(K.F, i, 'k' + nr); if (i > 3) { T1.reisse(); for (let j = 0; j < (i - 3) * 14; j++) T1.takt(1 / 60); } o.add(T1.mesh); } console.log(i, (performance.now() - t) | 0, 'ms', s.f.length); }
+  sz.add(o); const w = W / cols, h = H / rows, x = (i % cols) * w, y = (rows - 1 - (i / cols | 0)) * h; r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true); r.render(sz, cam); o.removeFromParent();
+}
+document.title = 'fertig';
+</script>

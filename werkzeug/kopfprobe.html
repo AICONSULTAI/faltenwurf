@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Kopfprobe</title><style>body{margin:0;background:#222}canvas{display:block}</style><script type="module">
+import * as T from '../docs/js/extern/three.module.min.js'; import { Kopf, leer, farbeLin } from '../docs/js/kopf.js'; import * as SH from '../docs/js/shader.js'; import { KUNDEN, FARBEN } from '../docs/js/konfig.js';
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight, r = new T.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.append(r.domElement); const sz = new T.Scene();
+const n = q.has('k') ? 1 : 6, sp = n > 1 ? 3 : 1, cam = new T.PerspectiveCamera(26, W / n * sp / (H / (n > 1 ? 2 : 1)), .1, 50); cam.position.set(0, -.05, 6.6);
+const vor = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: SH.VORHANG_V, fragmentShader: SH.VORHANG_F, depthWrite: false, uniforms: { zeit: { value: 3 }, glanz: { value: +(q.get('glanz') || .25) }, bild: { value: cam.aspect }, stoss: { value: 0 }, farbton: { value: farbeLin(q.get('tuch') || '#0E8A6E') } } })); vor.frustumCulled = false; vor.renderOrder = -1; sz.add(vor);
+r.autoClear = false; r.clear(); let i = 0;
+for (const k of n > 1 ? [0, 1, 2, 3, 4, 5] : [+q.get('k')]) {
+  const K = new Kopf(k, { fein: q.get('fein') !== '0', tuch: FARBEN[k].hex }), b = leer(); const mod = q.get('m') || 'schlimm';
+  if (mod === 'schlimm') { [0, 3, 5, 8, 11, 14, 16, 18, 21].forEach(j => b.pickel[j] = 1); [0, 1, 2, 4, 6].forEach(j => b.haar[j] = 1); b.falte = b.falte.map((_, j) => j % 4 === 3 ? 0 : 1); b.fett = [1, .9, .7, 1, 1]; b.mangel = [1, 0, 0]; b.knick = [.8, 1, .5]; b.dreck = .9; b.zahn = 1; }
+  if (mod === 'irre') { b.mangel = [-1.6, 0, 0]; b.frei = [[.5, -.2, .75, 1.4], [0, .8, .8, 1.3]]; b.taub = [1, 0, 0, 1, 0]; b.knick = [-1, 1, 1]; }
+  if (mod === 'schoen') { K.miene.mund = .8; b.mangel = [-.35, 0, 0]; }
+  if (q.has('auf')) K.miene.kiefer = +q.get('auf'); if (q.has('dreh')) K.schau.x = +q.get('dreh'); if (q.has('schreck')) K.miene.schreck = 1;
+  K.zeige(b, true); K.blick.set(+(q.get('bx') || .5), .3, 6); K.zwinkern = 9; for (let j = 0; j < 90; j++) K.takt(1 / 60); sz.add(K.gruppe);
+  if (n > 1) { const w = W / 3, h = H / 2, x = (i % 3) * w, y = (1 - (i / 3 | 0)) * h; r.setViewport(x, y, w, h); r.setScissor(x, y, w, h); r.setScissorTest(true); } r.render(sz, cam); K.gruppe.removeFromParent(); i++;
+}
+document.title = 'fertig';
+</script>
