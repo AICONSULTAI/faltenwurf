@@ -7,7 +7,7 @@
     if (w === 5) { const k = S.g.knick; const i = Math.abs(k[0]) > 0.15 ? 0 : -1; if (i === 0) q.x += Math.sign(k[0]) * 0.12 * S.b.rz.s; } S._runter(q.x, q.y, 'touch'); if (!H.akt) { S._hoch(); return 'nicht getroffen'; }
     if (w === 7) { for (let i = 0; i < 160 && H.akt; i++) { S._hin(q.x + Math.sin(i) * 50, q.y); await warte(25); } S._hoch(); return merk.slice(n0); }
     if (w === 1) { await bis(() => H.ring?.los, 6000); for (let i = 1; i < 6 && H.akt; i++) { S._hin(q.x + i * 60, q.y - i * 30); await warte(20); } await warte(100); S._hoch(); return merk.slice(n0); }
-    await bis(() => !H.akt || (H.ring && (H.ring.von >= 1 ? false : H.ring.u >= H.ring.von + 0.04)), 9000); S._hoch(); await warte(80); return merk.slice(n0);
+    await bis(() => { const k = H.akt?.anker; if (k) { const o = pix(k); S._hin(o.x, o.y); } return !H.akt || (H.ring && (H.ring.von >= 1 ? false : H.ring.u >= H.ring.von + 0.04)); }, 9000); S._hoch(); await warte(80); return merk.slice(n0);
   };
   setInterval(() => { if (S.vorfall && !AUTO.vorfall) S.vorfall.liste = []; }, 50); los.alle = async () => { const r = {}; for (const w of [6, 0, 1, 2, 3, 4, 5, 7]) r[w] = await los.werk(w); r.wert = S.g.wert(); return r; }; globalThis.AUTO = los; globalThis.MERK = merk;
 })();
