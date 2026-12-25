@@ -8,7 +8,7 @@
     "start": "node server/local.mjs",
     "version:setzen": "node werkzeug/version.mjs",
     "test": "node --test tests/*.test.mjs && node werkzeug/version.mjs --pruefen",
-    "test:browser": "node tests/browser.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/eingabe.mjs handy && node tests/eingabe.mjs laptop",
     "deploy": "npx wrangler deploy"
   }
 }
